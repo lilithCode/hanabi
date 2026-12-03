@@ -37,9 +37,9 @@ Press when the little arrow over an obstacle flashes. Right on the beat is a PER
 
 Every miss lets the shadow get closer. If it reaches Hana the run is over. Hitting the beat pushes it back.
 
-**Pickups**: coins for points, cursed orbs you have to jump over, and powers you keep in a bag of 3:
+**Pickups**: coins for points, and powers you keep in a bag of 3:
 
-- Lucky charm: pushes the shadow back
+- Lucky charm: pushes the shadow back the moment you grab it (coins push it back a little too)
 - Daruma: blocks your next miss
 - Star rocket: Fever right away (double points)
 - Firework bomb: clears everything on screen

@@ -191,9 +191,8 @@ how_to_play() {
 		1)
 			ev "U t c $((by + 5)) 1 gold PICKUPS AND POWERS   2/3"
 			y=$((by + 14))
-			ev "U spr koban $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white COIN: +2000, JUMP FOR IT"
-			y=$((y + 10)); ev "U spr curse $((bx + 9)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 red CURSED ORB: JUMP OVER IT!"
-			y=$((y + 10)); ev "U spr omamori $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white CHARM: SHADOW GOES BACK"
+			ev "U spr koban $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white COIN: +2000, SHADOW BACKS OFF"
+			y=$((y + 10)); ev "U spr omamori $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white CHARM: PUSHES THE SHADOW BACK"
 			y=$((y + 10)); ev "U spr daruma $((bx + 9)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white DARUMA: BLOCKS ONE MISS"
 			y=$((y + 10)); ev "U spr star $((bx + 10)) $((y - 2)) 0 - 1"; ev "U t $x $((y + 1)) 1 white STAR: FEVER RIGHT NOW"
 			y=$((y + 10)); ev "U spr bomb $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white BOMB: CLEARS THE SCREEN"

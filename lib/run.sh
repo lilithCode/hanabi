@@ -95,8 +95,7 @@ level_build() {
 					if (first != "" && m < 6) ty = 0
 					if (last > 0 && t[i] - last > 780 && rand() < .45) {
 						r = rand() * 100
-						k = r < 30 ? 0 : r < 48 ? 4 : r < 58 ? 1 : r < 68 ? 3 : r < 76 ? 2 : r < 85 ? 5 : 6
-						if (k == 4 && t[i] < len * .15) k = 0
+						k = r < 40 ? 0 : r < 54 ? 1 : r < 68 ? 3 : r < 78 ? 2 : r < 88 ? 5 : 6
 						print "I", int((last + t[i]) / 2), k
 					}
 					print "O", t[i], ty
@@ -195,7 +194,7 @@ r_miss() {
 r_act() {
 	local a=$1 tk=$2 k t d shot=0 early=$R_WIN_O
 	# the renderer counts 1 jump, 2 slide. A shot keeps her jump or slide going
-	((a < 2)) && ACT=$((a + 1)) ACT_T=$NOW
+	((a < 2)) && ACT=$((a + 1)) ACT_T=$NOW ACT_TK=$tk
 	# a firework flies to its target, so an early shot still hits
 	((a == 2)) && shot=1 early=700
 	for ((k = OHEAD; k < ON; k++)); do
@@ -205,9 +204,8 @@ r_act() {
 		d=$((tk - t))
 		d=${d#-}
 		if ((t - tk > early)); then
-			# too early for a shot: just a firework in the sky
-			((a == 2)) && break
-			r_miss "$k"
+			# early: no judgement yet, it counts if she is still in the air or sliding when it arrives
+			break
 		elif ((d <= R_WIN_P)); then r_hit "$k" 3
 		elif ((d <= R_WIN_G)); then r_hit "$k" 2
 		else r_hit "$k" 1
@@ -237,10 +235,18 @@ r_item() { # index got(1/0)
 	((got)) || return
 	sfx ok 60
 	if ((k == 0)); then
+		# coins also scare the shadow back a little
 		local p=2000
 		((FEV_END > NOW)) && p=4000
-		RSCORE=$((RSCORE + p))
+		RSCORE=$((RSCORE + p)) DD=$((DD - 60))
+		((DD < 0)) && DD=0
 		ev "POP gold +$p"
+	elif ((k == 1)); then
+		# a charm works the moment you touch it
+		DD=$((DD - 300))
+		((DD < 0)) && DD=0
+		ev "POP cyan CHARM! SHADOW PUSHED BACK"
+		ev "FLS 80"
 	elif ((${#INV} < 3)); then
 		INV+=$k
 		ev "POP gold GOT ${ITEM_NAME[k]}!"
@@ -295,8 +301,8 @@ HELP_o21="UMBRELLA GHOST|A HAUNTED UMBRELLA.|SHOOT IT: SPACE"
 HELP_o02="FIRE WHEEL|IT ROLLS FASTER THAN YOU RUN!|JUMP OVER IT: UP"
 HELP_o12="CARP KITE|IT HANGS LOW.|SLIDE UNDER IT: DOWN"
 HELP_o22="FOX SPIRIT|A TRICKY KITSUNE.|SHOOT IT: SPACE"
-HELP_i0="GOLD COIN|JUMP TO GRAB IT: +2000 POINTS"
-HELP_i1="LUCKY CHARM|RUN INTO IT TO KEEP IT.|USE IT TO PUSH THE SHADOW BACK"
+HELP_i0="GOLD COIN|JUMP TO GRAB IT: +2000 POINTS|AND THE SHADOW BACKS OFF A BIT"
+HELP_i1="LUCKY CHARM|RUN INTO IT AND THE SHADOW|IS PUSHED BACK RIGHT AWAY"
 HELP_i2="STAR ROCKET|JUMP TO GRAB IT.|USE IT FOR INSTANT FEVER!"
 HELP_i3="DARUMA SHIELD|RUN INTO IT TO KEEP IT.|USE IT TO BLOCK YOUR NEXT MISS"
 HELP_i4="CURSED ORB|DON'T TOUCH IT! JUMP OVER IT.|IT PUTS ALL THE LIGHTS OUT"
@@ -403,7 +409,7 @@ run_level() {
 	RLEN=$((OB_T[ON - 1] + 2000))
 	LOOK=$((2300 - CFG_SPEED * 120))
 	((LOOK < 900)) && LOOK=900
-	case $P_DIFF in easy) R_DRAIN=120 R_CREEP=3 ;; hard) R_DRAIN=190 R_CREEP=5 ;; *) R_DRAIN=160 R_CREEP=4 ;; esac
+	case $P_DIFF in easy) R_DRAIN=80 R_CREEP=2 ;; hard) R_DRAIN=150 R_CREEP=4 ;; *) R_DRAIN=110 R_CREEP=3 ;; esac
 	[[ -n $P_BOSS ]] && R_DRAIN=$((R_DRAIN + 20)) R_CREEP=$((R_CREEP + 1))
 	AREA=${AREA_LOCK:-0}
 
@@ -416,10 +422,10 @@ run_level() {
 	if [[ -n $P_BOSS ]]; then ev "BOSS ${P_BOSS%%|*} 1000 ${P_BOSS#*|}"; else ev "BOSS off 0"; fi
 
 	RSCORE=0 RCOMBO=0 RMAXC=0 RP=0 RG=0 RO=0 RM=0 OHEAD=0 VHEAD=0 IHEAD=0 HHEAD=0
-	DD=200 GLOW=8 FEVG=0 FEV_END=0 HURT_END=0 AURA_END=0 ACT=0 ACT_T=0 RMODE=0 SHIELD=0 INV= NEW_SLOT=-1
+	DD=200 GLOW=8 FEVG=0 FEV_END=0 HURT_END=0 AURA_END=0 ACT=0 ACT_T=0 ACT_TK=-99999 RMODE=0 SHIELD=0 INV= NEW_SLOT=-1
 	R_FAILED=0 R_NOPLAY= R_PUZ=0 PZ_PEND= PZ_STORY=$STORY_PUZ
 	started=0
-	local fin_t=$((OB_T[ON - 1] + 900)) fw_next=0 cdown=3 last_cr=0 caught_t=0 res_t=0 k v a pt inair auto
+	local fin_t=$((OB_T[ON - 1] + 900)) fw_next=0 cdown=3 last_cr=0 caught_t=0 res_t=0 k v a pt inair auto t d
 
 	now_ms
 	P_START=$((NOW + 3000))
@@ -518,11 +524,22 @@ run_level() {
 				fi
 			fi
 
-			# obstacles that went past without the right key
+			# obstacles reaching Hana: fine if she is already jumping or sliding, a miss once too late
 			while ((OHEAD < ON)); do
 				if [[ -n ${OB_J[OHEAD]} ]]; then OHEAD=$((OHEAD + 1)); continue; fi
-				((OB_T[OHEAD] < T - R_WIN_O)) || break
-				r_miss "$OHEAD"
+				t=${OB_T[OHEAD]}
+				((t <= T)) || break
+				if ((OB_Y[OHEAD] < 2 && ACT == OB_Y[OHEAD] + 1 && t - ACT_TK < AIR - 60 && t - ACT_TK > -R_WIN_O)); then
+					d=$((t - ACT_TK)); d=${d#-}
+					if ((d <= R_WIN_P)); then r_hit "$OHEAD" 3
+					elif ((d <= R_WIN_G)); then r_hit "$OHEAD" 2
+					else r_hit "$OHEAD" 1
+					fi
+				elif ((t < T - R_WIN_O)); then
+					r_miss "$OHEAD"
+				else
+					break
+				fi
 				OHEAD=$((OHEAD + 1))
 			done
 			# demo mode, or the spirit power, presses every key on time
