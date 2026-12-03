@@ -1,0 +1,13 @@
+[before]
+@place 3
+@cut hana ren hibi
+REN: ...Who are you? You look kind of familiar.
+HANA: Ren! It's me! Your sister!
+@dark 60
+@cut kuro ren hibi
+KUROKAGE: ...he stays... with ME!
+HIBI: This is it, Hana! Run with everything you have, and light the Great Firework!
+[after]
+@place 3
+@fw 3
+> The spark reached the top of the shrine. Hana lit the Great Firework.

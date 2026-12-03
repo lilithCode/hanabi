@@ -1,0 +1,10 @@
+@place 3
+@fw 6
+> The Great Firework filled the sky. The shadow shrieked, and was sealed under the shrine.
+@cut hana ren hibi
+REN: HANA! You came for me!
+HANA: Of course I did, dummy. Let's go home.
+REN: Wait... where is the lantern lady? She was nice to me.
+HANA: She's... sleeping now.
+HIBI: The town is safe. But every year, the festival will feel a little colder.
+> They were home before dawn. Under the shrine, something small cried in the dark.

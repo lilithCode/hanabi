@@ -1,0 +1,16 @@
+[before]
+@place 2
+@cut hana - hibi
+> At the top of the hill stands a giant cherry tree, covered in wish tags.
+HIBI: Spirits hang their wishes here. Look for Ren's handwriting.
+HANA: There are thousands...
+@dark 40
+@cut kuro - hibi
+KUROKAGE: ...he wished to stay with me... he said I was pretty... like a lantern...
+HANA: He's seven! He thinks everything is pretty!
+@dark 0
+[after]
+@cut hana - hibi
+?c HANA: Ren's wish tag. It says: I wish the sad lantern in Grandpa's shed could see the fireworks.
+?c HIBI: The sad lantern in Grandpa's shed? Hana... I think I know who Kurokage is.
+?n HIBI: We didn't find his wish. And something with nine tails is coming!

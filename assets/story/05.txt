@@ -1,0 +1,14 @@
+[before]
+@place 1
+@cut hana - hibi
+> Lantern Street. The food stalls are open, but the shop keepers have no faces.
+HANA: Takoyaki, candy apples, goldfish... all for spirits.
+HIBI: Don't eat anything! If you eat spirit food, you can never go home.
+HANA: Ren loves candy apples...
+HIBI: Then we'd better be fast.
+[after]
+@cut hana - hibi
+?c HANA: Ren's drawing. Him, me, Mom, Dad... and a big lantern with a face?
+?c HIBI: A lantern with a face... I have seen that face before. A long time ago.
+?n HANA: Nothing behind the seal. Just smoke.
+HIBI: The mask seller at the end of the street knows everything. Let's ask.

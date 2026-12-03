@@ -1,0 +1,20 @@
+[before]
+@place 1
+@cut hana big:umbrella hibi
+KASA: Hop hop! I am Kasa, king of the forgotten umbrellas!
+KASA: People leave us on trains and in shops and never come back. Kurokage understands us!
+HANA: I'm sorry you were forgotten. But I won't forget my brother!
+HIBI: Here it comes!
+[after]
+@cut hana big:umbrella hibi
+KASA: Hop... hop... I can't hop anymore.
+@choice Let Kasa go free|Seal Kasa away
+?1 @kind
+?1 HANA: When I get home, I'll go find all the lost umbrellas at the station. I promise.
+?1 KASA: ...Really? Then go, girl. The cherry hill is past the bridge.
+?2 HANA: You helped take Ren. Goodbye, Kasa.
+?2 @flash
+?2 > The umbrella folded shut, and did not open again.
+@fw 2
+@big gold ACT 2 CLEAR
+@wait 1500

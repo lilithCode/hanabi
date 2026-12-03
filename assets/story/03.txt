@@ -1,0 +1,20 @@
+[before]
+@place 0
+@cut hana - hibi
+> At the edge of town, a small tanuki sits in the road, crying.
+TANUKI: Waah! I lost my mama in the dark! The shadow scared everyone away!
+HIBI: Hana, we don't have time. Ren's trail is getting cold.
+@choice Help the tanuki find his mama|Keep running after Ren
+?1 @kind
+?1 HANA: Hey, it's okay. Let's find her together. Mama Tanuki! Where are you?
+?1 > They found her hiding under a stall. The little tanuki hugged Hana's leg.
+?1 TANUKI: Thank you! A boy in a fox mask went that way. He was holding hands with a big lantern!
+?2 HANA: I'm sorry, little one. I have to find my brother.
+?2 TANUKI: ...Waaah!
+?2 HIBI: Don't look back. Keep going.
+[after]
+@cut hana - hibi
+?c HANA: Ren's spinning top. He spins it when he's nervous.
+?c HIBI: Then he's scared. Let's hurry.
+?n HIBI: The seal swallowed the clue. We can come back for it later.
+HIBI: Something big is waiting at the town gate. Something with a lot of light.

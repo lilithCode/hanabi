@@ -1,0 +1,12 @@
+[before]
+@place 3
+@cut hana - hibi
+> The Frost Shrine. A thousand stone steps covered in snow, in the middle of summer.
+HIBI: Kurokage lives at the top. The Great Firework is up there too. Your grandpa's firework.
+HANA: Grandpa's? He never told me about it...
+HIBI: He made it fifty years ago. It was never lit.
+[after]
+@cut hana - hibi
+?c HANA: Ren's sandal. His feet must be so cold...
+?n HANA: The snow buried the clue.
+HIBI: Hana. Up there, behind the next seal. A piece of paper with your grandpa's name on it.

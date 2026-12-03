@@ -1,0 +1,17 @@
+# chapter|place|song|level|gate|title
+1|0|goldfish|easy|memory 3|Festival Night
+2|0|lantern_street|easy|memory 3|The Walking Lantern
+3|0|summer_rush|easy|riddle|The Lost Tanuki
+4|0|neon_taiko|easy|boss ghost0 CHOCHIN THE LANTERN KEEPER|Chochin the Keeper
+5|1|paper_moon|normal|memory 4|Stalls of Spirits
+6|1|goldfish|normal|riddle|The Mask Seller
+7|1|starfall|normal|memory 5|The Rope Bridge
+8|1|lantern_street|normal|boss umbrella KASA THE UMBRELLA KING|Kasa the Umbrella King
+9|2|summer_rush|normal|riddle|The Fox Wedding
+10|2|paper_moon|normal|lights 3|Petals That Remember
+11|2|neon_taiko|normal|memory 6|The Wishing Tree
+12|2|starfall|hard|boss kitsune KYUBI OF THE NINE TAILS|Kyubi of Nine Tails
+13|3|lantern_street|hard|lights 4|The Cold Steps
+14|3|paper_moon|hard|riddle|Grandpa's Letter
+15|3|summer_rush|hard|lights 5|The Old Lantern
+16|3|yuki_battle|hard|boss kuro KUROKAGE|The Great Firework

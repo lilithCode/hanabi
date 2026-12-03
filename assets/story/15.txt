@@ -1,0 +1,18 @@
+[before]
+@place 3
+@dark 50
+@cut kuro - hibi
+KUROKAGE: ...you came all this way... for one small boy...
+KUROKAGE: ...I have no one... let me keep him... let me keep the light...
+@choice Ren is my brother. Give him back!|Akari, you don't have to be alone.
+?2 @kind
+?1 KUROKAGE: ...then I will take your spark too!
+?2 KUROKAGE: ...Akari...? no one has said that name... for so long...
+?2 KUROKAGE: ...it hurts... the name hurts... RUN, girl, before I eat you anyway!
+@dark 0
+[after]
+@cut hana - hibi
+?c HANA: The old lantern... Akari's real body. It's cracked, but still warm.
+?c HIBI: If we light the Great Firework, maybe she can wake up as herself.
+?n HIBI: The real lantern is at the very top. We have to reach it.
+HANA: Ren, I'm almost there.

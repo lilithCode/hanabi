@@ -1,0 +1,12 @@
+[before]
+@place 2
+@cut hana - hibi
+> Every petal that falls here holds a memory. Hana sees Ren in them. Laughing, crying, sleeping.
+HANA: Ren... he's forgetting. The petals are taking his memories away!
+HIBI: That's what the spirit world does. The longer he stays, the more he forgets.
+HANA: Then no more slow running.
+[after]
+@cut hana - hibi
+?c HANA: A paper crane. I taught him how to fold these.
+?c HIBI: He folded it for you. Look, your name is on the wing.
+?n HANA: The petals blew the clue away...

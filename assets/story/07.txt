@@ -1,0 +1,18 @@
+[before]
+@place 1
+@cut hana - hibi
+> A long rope bridge sways above a river of floating lanterns.
+HIBI: Past the bridge is Sakura Hill. Kurokage will try to stop us here.
+@dark 45
+@cut kuro - hibi
+KUROKAGE: ...why do you chase me...? he is happy here... he waved at me...
+HANA: He's MY brother! He belongs at home!
+KUROKAGE: ...no one waves at me... no one... for fifty years...
+@dark 0
+HIBI: Fifty years? What does it mean?
+[after]
+@cut hana - hibi
+?c HANA: Ren's kite. The one we flew at the beach.
+?c HIBI: The string is still warm. He passed here just now.
+?n HIBI: The seal held. We'll have to come back.
+HIBI: Hana, look. Something with a big umbrella is blocking the end of the bridge.

@@ -1,0 +1,16 @@
+[before]
+@place 3
+@cut hana - hibi
+> Halfway up the steps, a seal glows. Behind it, an old letter flutters in the wind.
+HIBI: That's the letter!
+HANA: Then that seal is going down.
+[after]
+@cut hana - hibi
+?c > Hana opened the letter. The paper was old and yellow.
+?c GRANDPA: When I was young, the shrine had a great old lantern named Akari. Every festival, she lit up the sky.
+?c GRANDPA: Then the town got electric lights, and everyone forgot her. I made one last firework to light her again.
+?c GRANDPA: But I was too scared to climb the steps. I am sorry, Akari.
+?n HIBI: The seal burned the letter. But I remember now. Your grandpa told me once, long ago.
+?n HIBI: The shrine had a great lantern named Akari. Then the town forgot her.
+HIBI: Kurokage is Akari. She turned into a shadow because no one remembered her.
+HANA: And Ren was the only one who waved at her.

@@ -1,0 +1,16 @@
+[before]
+@place 0
+@cut hana - hibi
+> The streets of Hoshimachi are empty. Paper lanterns float down the road by themselves.
+HIBI: Spirit lanterns. They lead the way into the spirit festival.
+HANA: Ren followed one of them. So we follow them too.
+@dark 40
+@cut kuro - hibi
+KUROKAGE: ...little spark... come to me...
+HIBI: Eek! It's close! Hana, RUN!
+[after]
+@cut hana - hibi
+?c HANA: Ren's fox mask! He bought it tonight with his own coins.
+?c HIBI: Hold on to it. It still remembers his laugh.
+?n HIBI: The seal held. We can come back for that clue later.
+HIBI: The lanterns are turning toward the edge of town.

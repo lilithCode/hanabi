@@ -1,0 +1,13 @@
+@place 3
+@fw 8
+> The Great Firework burst over the mountain, brighter than any festival before.
+> The light poured over the shadow, and the shadow grew smaller... and smaller...
+@cut hana cat hibi
+HANA: Kurokage...? You're just a little cat now.
+REN: Kitty! Can we keep her? Please please please?
+HIBI: She only wanted someone to see her shine.
+HANA: Then she can watch the fireworks with us. Every year.
+@cut hanacheer ren hibi
+@fw 6
+> The spirits Hana set free came to watch too. The foxes danced on the snow.
+> And on the way home, a small black cat with golden eyes followed them.

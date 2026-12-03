@@ -1,0 +1,16 @@
+@place 3
+@fw 10
+> The Great Firework burst over the mountain. Every one of Ren's memories rose from the snow and flew back to him.
+@cut hana ren hibi
+REN: Hana! I remember everything! The goldfish, the kite, the paper crane...
+HANA: Ren!
+> Then the old lantern at the top of the shrine began to glow.
+@flash
+@cut hanacheer cat hibi
+AKARI: ...I am... Akari. I remember my name.
+AKARI: Thank you, Hana. You remembered me, when no one else did.
+HIBI: Grandpa's firework was for you all along.
+@cut hanacheer ren hibi
+@fw 8
+> From that summer on, Hoshimachi held two festivals on the same night. One for people, and one for spirits.
+> And the brightest lantern on the mountain was always Akari.

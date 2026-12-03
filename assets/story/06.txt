@@ -1,0 +1,17 @@
+[before]
+@place 1
+@cut hana big:kitsune hibi
+MASK SELLER: Welcome, human child. You smell of worry.
+HANA: Have you seen a boy? Seven years old, fox mask, very loud laugh.
+MASK SELLER: Maybe. My stomach is too empty to remember. What is that in your bag?
+HANA: My last rice ball. I was saving it for Ren.
+@choice Share the rice ball|Keep it for Ren
+?1 @kind
+?1 MASK SELLER: Mmm! Salty plum, my favorite. The boy went toward the rope bridge, holding the shadow's hand.
+?2 MASK SELLER: Hmph. Then answer my riddles, little human, and find him yourself.
+HIBI: Careful. The seals around here are trickier.
+[after]
+@cut hana - hibi
+?c HANA: Ren's wooden sword! Dad made it for him.
+?c HIBI: He dropped it on purpose. He's leaving us a trail!
+?n HIBI: We lost this one. Keep moving.

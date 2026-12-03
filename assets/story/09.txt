@@ -1,0 +1,17 @@
+[before]
+@place 2
+@cut hana big:kitsune hibi
+> On Sakura Hill, rain falls from a clear sky. A line of foxes walks by, carrying lanterns.
+HIBI: A fox wedding! Humans should never see one. If they notice us...
+FOX BRIDE: A human. At my wedding.
+@choice Run past before they stop you|Bow and say congratulations
+?2 @kind
+?2 HANA: I'm sorry for coming in. Congratulations on your wedding.
+?2 FOX BRIDE: ...Polite, for a human. The boy you seek is at the top of the hill. Go safely.
+?1 FOX BRIDE: Rude! Foxes, give her a riddle she will never solve!
+?1 HIBI: Uh oh.
+[after]
+@cut hana - hibi
+?c HANA: Ren's little bell. He tied it to his shoe so I could always hear him.
+?c HIBI: Ring it. Maybe he will hear you too.
+?n HIBI: The foxes kept the clue. Tricky foxes.

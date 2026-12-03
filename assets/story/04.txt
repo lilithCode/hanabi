@@ -1,0 +1,21 @@
+[before]
+@place 0
+@cut hana big:ghost0 hibi
+CHOCHIN: Hee hee! I am Chochin, keeper of the town lanterns. Kurokage gave me ALL of them!
+HANA: Give me back my brother!
+CHOCHIN: The boy? He's on the other side. But no one passes Chochin!
+HIBI: Hit the beat and every firework flies into it. Drain its light!
+[after]
+@cut hana big:ghost0 hibi
+CHOCHIN: Ow... ow... I give up. I only wanted to shine like I used to.
+HIBI: A spirit that loses to the spark can be sealed. Then it can never bother anyone again.
+@choice Seal Chochin away|Let Chochin go free
+?2 @kind
+?1 HANA: Sorry. You helped the shadow. You stay sealed.
+?1 @flash
+?1 > Chochin turned into a plain paper lantern and dropped to the ground.
+?2 HANA: Go. But light the way for people, not for shadows.
+?2 CHOCHIN: ...Thank you, girl. Lantern Street is that way. I will light it for you.
+@fw 2
+@big gold ACT 1 CLEAR
+@wait 1500

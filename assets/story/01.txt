@@ -1,0 +1,34 @@
+[before]
+@place 0
+> Hoshimachi. The night of the summer festival.
+> Once a year, they say, the door to the spirit world opens for one night.
+@cut hana ren -
+REN: Hana! Hana! Can we scoop goldfish? Please please please?
+HANA: Okay, okay. But stay where I can see you, Ren.
+REN: Grandpa says never follow a lantern that walks by itself.
+HANA: That's just one of Grandpa's old stories.
+@wait 700
+REN: ...Hana. That lantern is walking.
+HANA: Ren? REN! Come back!
+@flash
+@shake
+@dark 35
+@cut kuro - -
+> Every light in town went out at once.
+KUROKAGE: ...light... so warm... the boy is mine now...
+@dark 0
+@cut hana - hibi
+> When the lights came back, Ren was gone. Something glowed in Hana's pocket.
+HIBI: Ow ow ow! Don't squeeze me! I'm Hibi, the spark of your grandpa's last firework.
+HANA: A talking spark? Where is my brother?!
+HIBI: The shadow Kurokage took him into the spirit festival. It eats light, and I'm the last light in town.
+HIBI: I only shine when you move to the music. Run on the beat and it can't catch us!
+HANA: Then we run. I'm bringing Ren home.
+[after]
+@place 0
+@cut hana - hibi
+HANA: That glowing wall in the middle of the street... what was it?
+HIBI: A spirit seal. The spirits hide Ren's memories behind seals, and each one turns into something of his.
+?c HANA: Like this! Ren's goldfish bag. The fish is still swimming.
+HIBI: If we find too few of his things, he might come home... but forget who you are.
+HANA: Then I'll find every single one.

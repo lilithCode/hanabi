@@ -1,0 +1,19 @@
+[before]
+@place 2
+@cut hana big:kitsune hibi
+KYUBI: I am Kyubi of the nine tails. The shadow promised me the moon if I stop you.
+HANA: The moon isn't Kurokage's to give!
+KYUBI: Then show me your fire, little human!
+[after]
+@cut hana big:kitsune hibi
+KYUBI: ...Your fire is warm. Warmer than any moon.
+@choice Seal Kyubi away|Let Kyubi go free
+?2 @kind
+?1 HANA: You're too dangerous to leave free.
+?1 @flash
+?1 > The nine tails turned to smoke.
+?2 HANA: Go home, Kyubi. Your foxes are waiting for you.
+?2 KYUBI: ...Then I will tell you a secret. The shadow was not always a shadow.
+@fw 2
+@big gold ACT 3 CLEAR
+@wait 1500
