@@ -38,7 +38,7 @@ key() {
 	case $k in
 	"$E")
 		rest=
-		IFS= read -rsn2 -t 0.005 rest
+		IFS= read -rsn2 -t 0.02 rest
 		case $rest in
 		'[A' | 'OA') KEY=UP ;;
 		'[B' | 'OB') KEY=DOWN ;;

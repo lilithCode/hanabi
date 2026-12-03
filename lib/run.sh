@@ -194,7 +194,8 @@ r_miss() {
 # a key: 0 jump, 1 slide, 2 shoot, at song time tk
 r_act() {
 	local a=$1 tk=$2 k t d shot=0
-	ACT=$a ACT_T=$NOW
+	# the renderer counts 1 jump, 2 slide, 3 shoot
+	ACT=$((a + 1)) ACT_T=$NOW
 	((a == 2)) && shot=1
 	for ((k = OHEAD; k < ON; k++)); do
 		t=${OB_T[k]}
@@ -339,7 +340,7 @@ r_keys() { # reads keys until $1 (ms)
 		now_ms
 		if [[ $k == "$E" ]]; then
 			rest=
-			IFS= read -rsn2 -t 0.003 rest
+			IFS= read -rsn2 -t 0.02 rest
 			case $rest in
 			'[A' | OA) k=UP ;;
 			'[B' | OB) k=DOWN ;;

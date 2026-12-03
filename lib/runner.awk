@@ -491,15 +491,15 @@ function ob_pos(k,    t, typ, v, d, s) {
 		else if (v == 1) { OPN = "taiko"; OPY = GYL - 14 }
 		else { OPN = (int(T / 70) % 2) ? "wheel0" : "wheel1"; OPY = GYL - 13; if (d > 0) OPX += int(d * .03) }
 	} else if (typ == 1) {
-		if (v == 0) { OPN = "banner"; OPY = GYL - 26 }
-		else if (v == 1) { OPN = "rope"; OPY = GYL - 25 + int(1.5 * sin(T / 220 + k)) }
-		else { OPN = "koi"; OPY = GYL - 23 + int(1.5 * sin(T / 130 + k)) }
+		OPN = v == 0 ? "banner" : v == 1 ? "rope" : "koi"
 	} else {
-		if (v == 0) { OPN = (int(T / 200 + k) % 5 == 0) ? "ghost1" : "ghost0"; OPY = GYL - 34 + int(2 * sin(T / 160 + k)) }
-		else if (v == 1) { s = sin(T / 140 + k); OPN = "umbrella"; OPY = GYL - 17 - int(7 * (s > 0 ? s : -s)) }
-		else { OPN = "kitsune"; OPY = GYL - 33 + int(3 * sin(T / 200 + k)); if (d > 0) OPX += int(10 * sin(T / 180) * (d > 900 ? 1 : d / 900)) }
+		OPN = v == 0 ? ((int(T / 200 + k) % 5 == 0) ? "ghost1" : "ghost0") : v == 1 ? "umbrella" : "kitsune"
 	}
 	OPH = SH[OPN]; OPW = SW[OPN]
+	# slide things all hang with their bottom at the same line, just over a sliding Hana
+	if (typ == 1) OPY = GYL - 15 - OPH
+	# shoot things all float in the sky, above Hana's head
+	if (typ == 2) OPY = GYL - 32 - OPH + int(sin(T / 160 + k))
 	if (OJ[k] == "M" && typ == 2 && d < 0) OPY += int(-d / 20)
 }
 
@@ -576,6 +576,8 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 		ob_pos(k)
 		if (OPN ~ /wheel/ && rand() < .25) part(OPX + 6, OPY + 2 + rand() * 6, .02, -.01, 200, 6, 2)
 		if (OPN == "kitsune" && rand() < .2) part(OPX - 6 + rand() * 12, OPY + OPH, 0, -.02, 300, 2, 2)
+		# strings show that slide things hang from above
+		if (OY[k] == 1) for (y = OPY - 1; y >= 0; y--) { put(OPX - int(OPW / 2) + 2, y, C["dim"]); put(OPX - int(OPW / 2) + OPW - 3, y, C["dim"]) }
 		spr(OPN, OPX - int(OPW / 2), OPY, OY[k] == 2 && OV[k] == 0, "", 1)
 		icon(OPX, OPY - 7, OY[k], OT[k], k)
 	}
@@ -818,21 +820,21 @@ function hud(    s, x, y, w, f, i, t, k, nm) {
 		for (i = 0; i < f; i++) { put(x + 1 + i, y + 1, FW[(i + int(T / 50)) % NFAM, 0]); put(x + 1 + i, y + 2, FW[(i + int(T / 50)) % NFAM, 1]) }
 		if (int(T / 120) % 2) txt(x + w + 5, y - 2, "FEVER", C["gold"], 1)
 	} else rect(x + 1, y + 1, int(FEVG * w / 100), 2, C["gold"])
-	# the three power slots
-	y += 7
+	# the three power slots sit on the road, out of the way of a jump
+	y = GYL
 	SLOTY = y
 	for (i = 0; i < 3; i++) {
-		x = 3 + i * 16
+		x = PX + 18 + i * 16
 		k = substr(INV, i + 1, 1)
-		rect(x, y, 14, 14, C["dark"])
+		rect(x, y, 14, 13, C["dark"])
 		rect(x, y, 14, 1, (k == "" || k == "-") ? C["dim"] : C["gold"])
 		if (k != "" && k != "-") {
 			nm = k == "1" ? "omamori" : k == "3" ? "daruma" : k == "2" ? "star" : k == "5" ? "bomb" : "spirit"
-			spr(nm, x + 7 - int(SW[nm] / 2), y + 13 - SH[nm], 0, "", 1)
+			spr(nm, x + 6 - int(SW[nm] / 2), y + 13 - SH[nm], 0, "", 1)
 		}
-		txt(x + 9, y + 8, i + 1, (k == "" || k == "-") ? C["dim"] : C["white"], 1)
+		txt(x + 9, y + 6, i + 1, (k == "" || k == "-") ? C["dim"] : C["white"], 1)
 	}
-	if (AURA > 0 && int(T / 150) % 2) txt(52, SLOTY + 4, "SPIRIT RUN", C["cyan"], 1)
+	if (AURA > 0 && int(T / 150) % 2) txt(PX + 70, SLOTY + 4, "SPIRIT RUN", C["cyan"], 1)
 	# how far to the shrine
 	w = int(W * .32); x = W - w - 6; y = 13
 	rect(x, y, w, 1, C["dim"])
@@ -854,7 +856,7 @@ function spotlight(    f, what, idx, cx, cy, r, x, y, i, bw, bh, bx, by, dx, dy,
 	if (what == "o") { ob_pos(idx); cx = OPX; cy = OPY + int(OPH / 2); r = 16 }
 	else if (what == "i") { item_pos(idx); cx = IPX; cy = IPY + 4; r = 12 }
 	else if (what == "s") { cx = int((PX - 4) * DS / 100 - 14); if (cx < 6) cx = 6; cy = int(H * .45); r = 18 }
-	else { cx = 3 + idx * 16 + 7; cy = SLOTY + 7; r = 12 }
+	else { cx = PX + 18 + idx * 16 + 7; cy = SLOTY + 6; r = 12 }
 	for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
 		dx = x - cx; dy = y - cy
 		k = y * W + x
