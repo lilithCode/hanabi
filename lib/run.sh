@@ -307,6 +307,11 @@ r_keys() { # reads keys until $1 (ms)
 			'[A' | OA) k=UP ;;
 			'[B' | OB) k=DOWN ;;
 			'[C' | OC) k=RIGHT ;;
+			'[<')
+				mouse_read || continue
+				# left click jumps, right click shoots, middle slides
+				case $MBTN in 0) k=UP ;; 1) k=DOWN ;; *) k=RIGHT ;; esac
+				;;
 			'') RKEY=ESC; return 1 ;;
 			*) continue ;;
 			esac

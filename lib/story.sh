@@ -58,6 +58,7 @@ sc_say() { # name color text
 			shown=$(((NOW - t0) / 22 + 1))
 			((shown > n)) && shown=$n
 			ev "SAY $name $color ${p:0:shown}"
+			ev "SAYD $((shown >= n))"
 			sc_frame
 			key 0.025 || continue
 			[[ $KEY == ESC ]] && { SC_SKIP=1; return; }
@@ -156,6 +157,7 @@ scene_play() {
 		sc_say "${nm// /_}" "$col" "$txt"
 	done <"$file"
 	ev "SAY - lav "
+	ev "SAYD 0"
 	ev "UC"
 	ev "CUT 0"
 	return $SC_SKIP

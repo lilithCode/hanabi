@@ -441,6 +441,7 @@ $1 == "DARK" { DARKT = T + $2; next }
 $1 == "SPOT" { SPOT = $0; sub(/^SPOT /, "", SPOT); if (SPOT == "off") SPOT = ""; next }
 $1 == "CUT" { CUT = $2 + 0; CUTL = $3; CUTR = $4; CUTM = $5; next }
 $1 == "BOSS" { if ($3 + 0 < BOSSHP && BOSSHP > 0) BOSSF = T + 150; if ($3 + 0 <= 0 && BOSSHP > 0) { BOSSDT = T; bomb() }; BOSSN = $2; BOSSHP = $3 + 0; BOSSNM = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ ?/, "", BOSSNM); if (BOSSN == "off") BOSSN = ""; next }
+$1 == "SAYD" { SAYD = $2 + 0; next }
 $1 == "SAY" { SAYN = $2; SAYC = C[$3]; SAYT = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ ?/, "", SAYT); next }
 $1 == "UC" { NU = 0; next }
 $1 == "U" { UL[NU++] = $0; next }
@@ -779,7 +780,7 @@ function cat(x, y, z,    c) {
 function dialog(    bw, bh, bx, by, n, ln, i, nm) {
 	bw = W - 8
 	if (bw > 220) bw = 220
-	bh = 32
+	bh = 40
 	bx = int((W - bw) / 2); by = 18
 	box(bx, by, bw, bh)
 	if (SAYN != "-") {
@@ -789,6 +790,8 @@ function dialog(    bw, bh, bx, by, n, ln, i, nm) {
 	}
 	n = split(SAYT, ln, "|")
 	for (i = 1; i <= n && i <= 3; i++) txt(bx + 6, by + 5 + (i - 1) * 8, ln[i], SAYN == "-" ? C["lav"] : C["white"], 1)
+	# when the line is all there, show which key goes on
+	if (SAYD && int(RT / 400) % 2 == 0) txt(bx + bw - tw("SPACE >", 1) - 5, by + bh - 9, "SPACE >", C["gold"], 1)
 }
 
 function draw_text_fx(    i, a, s, y, z, w) {
