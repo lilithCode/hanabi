@@ -206,10 +206,11 @@ story_chapter() { # n -> 0 done, 1 back to menu
 	fi
 	SC_CLUE=0
 	while :; do
-		AREA_LOCK=$place STORY_PUZ=$gate
+		# Ren only gets out of his cage in the last chapter
+		AREA_LOCK=$place STORY_PUZ=$gate REN_FREE=$((n == ${#CH_TITLE[@]}))
 		run_song "${SONG_FILE[idx]}" "${CH_DIFF[n]}" "$boss" "$first"
 		rc=$?
-		AREA_LOCK= STORY_PUZ=
+		AREA_LOCK= STORY_PUZ= REN_FREE=0
 		case $rc in
 		3) continue ;;
 		2) render_stop; return 1 ;;

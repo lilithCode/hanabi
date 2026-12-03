@@ -509,7 +509,7 @@ $1 == "I" { IT[NI] = $2 + 0; IK[NI] = $3 + 0; NI++; next }
 $1 == "G" { IG[$2 + 0] = ($3 + 0) ? "got" : "pass"; if ($3 + 0) got_item($2 + 0); next }
 $1 == "LC" { reset_level(); next }
 $1 == "S0" { S0 = (W - PX - $5) / $2; RAMP = $3 + 0; LEN = $4 + 0; LEAD = $5 + 0; AIR = $6 + 0; BEAT = $7 + 0; OFFS = $8 + 0; next }
-$1 == "FIN" { FIN = $2 + 0; next }
+$1 == "FIN" { FIN = $2 + 0; RENFREE = $3 + 0; next }
 $1 == "D0" { DS = $2 + 0; next }
 $1 == "TH" { if ($2 + 0 != TH) { OTH = TH; TH = $2 + 0; WIPET = T; if ($3 == "now") OTH = TH }; next }
 $1 == "H" { hit($2 + 0, $3 + 0); next }
@@ -769,7 +769,20 @@ function draw_shrine(    sx, top, y, x, hgt, w) {
 	for (x = sx - w / 2 - 5; x <= sx + w / 2 + 5; x++) { put(x, top, C["outline"]); put(x, top + 1, C["torii"]); put(x, top + 2, C["torii"]); put(x, top + 3, C["torii2"]) }
 	put(sx - w / 2 - 6, top - 1, C["torii"]); put(sx + w / 2 + 6, top - 1, C["torii"])
 	for (x = sx - w / 2 - 1; x <= sx + w / 2 + 1; x++) { put(x, top + 8, C["torii"]); put(x, top + 9, C["torii2"]) }
-	spr("ren", sx - 2, GYL - 17 - (T > FIN + 1300 && int(T / 180) % 2 ? 2 : 0), 0, "hana", 1)
+	if (RENFREE) { spr("ren", sx - 2, GYL - 17 - (T > FIN + 1300 && int(T / 180) % 2 ? 2 : 0), 0, "hana", 1); return }
+	# not rescued yet: Ren is locked in a shadow cage hanging from the gate
+	spr("ren", sx - 2, GYL - 19, 0, "hana", 1)
+	cage(sx - 5, GYL - 24, 18, 23, top + 10)
+}
+function cage(x0, y0, w, h, from,    x, y, c) {
+	c = (int(T / 300) % 2) ? C["lav"] : C["fw8a"]
+	for (y = from; y < y0 - 2; y++) if (y % 3) put(x0 + int(w / 2), y, C["dim"])
+	for (x = x0; x <= x0 + w; x += 3) for (y = y0; y <= y0 + h; y++) put(x, y, c)
+	rect(x0 - 1, y0 - 2, w + 3, 2, C["dark"]); rect(x0 - 1, y0 + h, w + 3, 2, C["dark"])
+	rect(x0, y0 - 1, w + 1, 1, c); rect(x0, y0 + h, w + 1, 1, c)
+	# a lock and a pair of red eyes on it
+	rect(x0 + int(w / 2) - 1, y0 + int(h / 2), 3, 3, C["gold"])
+	if (int(T / 900) % 4 != 0) { put(x0 + w - 3, y0 + 2, C["red"]); put(x0 + w - 1, y0 + 2, C["red"]) }
 }
 
 function draw_shadow(    xe, y, x, b, e, i, ex, ey, n, big) {

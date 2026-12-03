@@ -583,13 +583,15 @@ run_level() {
 				ev "SHK 400"
 			elif ((T > fin_t)); then
 				RMODE=3
-				ev "FIN $fin_t"
+				ev "FIN $fin_t $((REN_FREE))"
 				if [[ -n $P_BOSS ]]; then
 					ev "BOSS ${P_BOSS%%|*} 0 ${P_BOSS#*|}"
 					ev "BIG gold 2600 SPIRIT DEFEATED!"
 				else
 					ev "BIG pink 2600 YOU MADE IT!"
 				fi
+				if ((REN_FREE)); then ev "SUB white 2600 REN IS FREE!"
+				else ev "SUB white 2600 REN IS THERE, BUT STILL LOCKED AWAY..."; fi
 				fw_next=$NOW
 			fi
 		fi
