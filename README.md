@@ -53,7 +53,9 @@ The first time you meet something new, the game stops and tells you what it is.
 
 ## Install
 
-You need bash 5, awk (gawk or mawk is faster), and a terminal with true color. For sound you need one of `pw-play`, `paplay`, `ffplay` or `mpv`. A terminal of at least 100x30 works, bigger looks better.
+You need bash 5, awk (gawk or mawk is faster), and a terminal with true color. For sound you need one of `pw-play`, `paplay`, `ffplay` or `mpv`.
+
+Every pixel is one terminal cell wide, so a smaller font means a sharper picture. 100x30 works, around 200x55 looks best. In kitty zoom out with Ctrl+Shift+Minus, in most other terminals with Ctrl+Minus. You can do it while the game is running.
 
 ```
 git clone https://github.com/lilithCode/hanabi.git

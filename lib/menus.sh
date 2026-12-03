@@ -65,7 +65,7 @@ title_screen() {
 			if ((i == sel)); then ev "U t c $y 1 gold > ${items[i]} <"; else ev "U t c $y 1 white ${items[i]}"; fi
 		done
 		# small terminals get chunky pixels, tell how to fix it
-		((COLS < 170)) && ev "U t c $((ROWS * 2 - 9)) 1 gold CTRL + MINUS: SHARPER"
+		((COLS < 170)) && ev "U t c $((ROWS * 2 - 9)) 1 gold ZOOM OUT: CTRL SHIFT -"
 		ui_frame
 		key 0.03 || continue
 		case $KEY in
