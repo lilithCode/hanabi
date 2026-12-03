@@ -89,12 +89,19 @@ level_build() {
 				last = -9999
 				for (i = 0; i < n; i++) {
 					if (t[i] < 1500) continue
-					# the gap shrinks as the song goes on
-					g = gap * (1.35 - .55 * t[i] / len)
-					if (g < 260) g = 260
+					# calm at the start, busier toward the end: the gap goes from 1.6x to 0.8x
+					p = t[i] / len
+					g = gap * (1.6 - .8 * p)
+					if (g < 280) g = 280
 					if (t[i] - last < g) continue
 					ty = (l[i] == 3) ? 0 : l[i]
+					# new moves come in one at a time: jumps, then slides, then shots
+					if (p < .12 && ty != 0) ty = 0
+					else if (p < .3 && ty == 2) ty = (rand() < .5) ? 0 : 1
+					# early on the same move often repeats, later they mix
+					if (p < .5 && m > 0 && rand() < .5 - p) ty = lt
 					if (first != "" && m < 6) ty = 0
+					lt = ty
 					if (last > 0 && t[i] - last > 780 && rand() < .45) {
 						r = rand() * 100
 						k = r < 40 ? 0 : r < 54 ? 1 : r < 68 ? 3 : r < 78 ? 2 : r < 88 ? 5 : 6
@@ -561,7 +568,10 @@ run_level() {
 			done
 			# the shadow keeps creeping closer
 			if ((T > 0 && NOW - last_cr >= 100)); then
-				((FEV_END < NOW && AURA_END < NOW && OHEAD < ON && OB_T[OHEAD] - T < 1500)) && DD=$((DD + R_CREEP))
+				# the shadow is slower in the first third of the song
+				a=$R_CREEP
+				((T < RLEN / 3 && a > 1)) && a=$((a - 1))
+				((FEV_END < NOW && AURA_END < NOW && OHEAD < ON && OB_T[OHEAD] - T < 1500)) && DD=$((DD + a))
 				last_cr=$NOW
 			fi
 			[[ -n $first ]] && ((DD > 850)) && DD=850
