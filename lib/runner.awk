@@ -339,7 +339,7 @@ function speed_at(t) { return t <= 0 ? S0 : S0 * (1 + RAMP * t / LEN) }
 function reset_level() {
 	NO = 0; OH = 0; NI = 0; NP = 0; NTP = 0; BOSSN = ""; BOSSHP = 0; BOSSDT = -1e9; BOSSF = -1e9; BIGT = -1e9; SHK = -1e9; FLS = -1e9; DARKT = -1e9
 	DS = 20; FIN = 0; NU = 0; SPOT = ""; CUT = 0; SAYT = ""
-	S0 = .1; RAMP = .3; LEN = 120000; LEAD = 24; AIR = 420; BEAT = 500000; OFFS = 0
+	S0 = .1; RAMP = .3; LEN = 120000; LEAD = 24; AIR = 600; BEAT = 500000; OFFS = 0
 	split("", OJ); split("", OV); split("", IG)
 }
 
@@ -410,6 +410,7 @@ function draw_parts(    i, f, c, x, y, k) {
 
 # ---------- commands ----------
 $1 == "F" {
+	if ($3 + 0 == 2 && PST == 1 && $4 + 0 < PT) { DROPY = jumpy(); DROPT = $2 + 0 }
 	T = $2 + 0; PST = $3 + 0; PT = $4 + 0; HURT = $5 + 0; D = $6 + 0; GL = $7 + 0
 	COMBO = $8 + 0; SCORE = $9 + 0; FEV = $10 + 0; FEVG = $11 + 0; MODE = $12 + 0
 	DIST = $13 + 0; PROG = $14 + 0; SHIELD = $15 + 0; AURA = $16 + 0; INV = $17; RT = $18 + 0; if (!RT) RT = T
@@ -478,7 +479,7 @@ function jumpy(    p) {
 	if (PST != 1) return 0
 	p = PT / AIR
 	if (p >= 1) return 0
-	return int(26 * 4 * p * (1 - p))
+	return int(30 * 4 * p * (1 - p))
 }
 
 # where obstacle k is: OPX center x, OPY top y, OPH height, OPN sprite
@@ -599,6 +600,8 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 
 	if (T < DARKT) dim_all()
 	if (MODE == 0 || MODE == 2 || MODE == 3) { hud(); boss_bar() }
+	# a high jump goes in front of the score, not behind it
+	if (!CUT && PLY < 24) draw_player()
 	draw_text_fx()
 	if (SPOT != "") spotlight()
 	if (CUT && SAYT != "") dialog()
@@ -645,6 +648,8 @@ function draw_player(    name, x, y, f, i, a, cx, cy) {
 	else if (PST == 1 && PT < AIR) { name = "jump"; y -= jumpy() }
 	else if (PST == 2 && PT < AIR) {
 		name = "slide"; x = PX - 11; y = GYL - 12
+		# coming down from a jump: a quick fall first
+		if (DROPT && T - DROPT < 90) { name = "jump"; x = PX - 8; y = GYL - 22 - int(DROPY * (1 - (T - DROPT) / 90)) }
 		if (int(T / 40) % 4 == 0) part(PX - 10, GYL - 1, -.03 - rand() * .03, -rand() * .02, 250, 5, 2)
 	} else if (HURT > 0) name = "hurt"
 	else {
@@ -658,6 +663,7 @@ function draw_player(    name, x, y, f, i, a, cx, cy) {
 		sprc(name, x - 1, y, 0, C["wisp"]); sprc(name, x + 1, y, 0, C["wisp"]); sprc(name, x, y - 1, 0, C["wisp2"])
 		if (rand() < .2) part(PX - 6, y + 4 + rand() * 14, -.04, 0, 260, 2, 2)
 	}
+	PLY = y
 	if (!(HURT > 0 && int(T / 50) % 2 && MODE != 2)) spr(name, x, y, 0, "", 1)
 	# the shield bubble
 	if (SHIELD) {

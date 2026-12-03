@@ -5,7 +5,7 @@ ui_bg_start() { # [place]
 	render_on
 	now_ms
 	UI0=$NOW UI_FW=$((NOW + 2000)) UI_PLACE=${1:--1} RMODE=1
-	rsetup $'LC\nS0 2200 0 100000000 24 420 500000 0\nBOSS off 0\nCUT 0\nUC\n'
+	rsetup $'LC\nS0 2200 0 100000000 24 600 500000 0\nBOSS off 0\nCUT 0\nUC\n'
 	ev "TH ${1:-0} now"
 	((UI_PLACE < 0)) && UI_PLACE=-1
 }

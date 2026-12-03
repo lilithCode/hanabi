@@ -109,7 +109,7 @@ scene_play() {
 	render_on
 	now_ms
 	SC0=$NOW SC_DARK=0 SC_SKIP=0 SC_CH=0 RMODE=1
-	rsetup $'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\n'
+	rsetup $'LC\nS0 2000 0 100000000 24 600 500000 0\nBOSS off 0\nUC\n'
 	ev "CUT 1 - - -"
 	ev "SAY - lav "
 	# the file is read on fd 3 so stdin stays the keyboard
@@ -171,7 +171,7 @@ sc_card() { # line1 line2
 	render_on
 	now_ms
 	SC0=$NOW SC_DARK=0
-	rsetup $'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\n'
+	rsetup $'LC\nS0 2000 0 100000000 24 600 500000 0\nBOSS off 0\nUC\n'
 	ev "CUT 0"
 	ev "TH ${3:-0} now"
 	ev "UC"

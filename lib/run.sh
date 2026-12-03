@@ -1,8 +1,8 @@
 # The runner: Hibi carries the last spark over the rooftops while the shadow chases her.
 # bash runs the game and reads keys, lib/runner.awk draws the pixels.
 
-R_WIN_P=50 R_WIN_G=100 R_WIN_O=150
-AIR=420
+R_WIN_P=60 R_WIN_G=120 R_WIN_O=190
+AIR=600
 PLACES=("HOSHIMACHI" "LANTERN STREET" "SAKURA HILL" "FROST SHRINE")
 ITEM_NAME=("GOLD COIN" "LUCKY CHARM" "STAR ROCKET" "DARUMA SHIELD" "CURSED ORB" "FIREWORK BOMB" "SPIRIT WISP")
 
@@ -193,17 +193,21 @@ r_miss() {
 
 # a key: 0 jump, 1 slide, 2 shoot, at song time tk
 r_act() {
-	local a=$1 tk=$2 k t d shot=0
-	# the renderer counts 1 jump, 2 slide, 3 shoot
-	ACT=$((a + 1)) ACT_T=$NOW
-	((a == 2)) && shot=1
+	local a=$1 tk=$2 k t d shot=0 early=$R_WIN_O
+	# the renderer counts 1 jump, 2 slide. A shot keeps her jump or slide going
+	((a < 2)) && ACT=$((a + 1)) ACT_T=$NOW
+	# a firework flies to its target, so an early shot still hits
+	((a == 2)) && shot=1 early=700
 	for ((k = OHEAD; k < ON; k++)); do
 		t=${OB_T[k]}
-		((t > tk + R_WIN_O + 120)) && break
+		((t > tk + early + 120)) && break
 		[[ -n ${OB_J[k]} || ${OB_Y[k]} != "$a" ]] && continue
 		d=$((tk - t))
 		d=${d#-}
-		if ((t - tk > R_WIN_O)); then r_miss "$k"
+		if ((t - tk > early)); then
+			# too early for a shot: just a firework in the sky
+			((a == 2)) && break
+			r_miss "$k"
 		elif ((d <= R_WIN_P)); then r_hit "$k" 3
 		elif ((d <= R_WIN_G)); then r_hit "$k" 2
 		else r_hit "$k" 1
@@ -536,7 +540,7 @@ run_level() {
 					k=${IT_K[IHEAD]}
 					pt=$((NOW - ACT_T))
 					inair=0
-					((ACT == 0 && pt > AIR / 10 && pt < AIR * 9 / 10)) && inair=1
+					((ACT == 1 && pt > AIR / 10 && pt < AIR * 9 / 10)) && inair=1
 					if ((auto)); then
 						((k == 4)) && r_item "$IHEAD" 0 || r_item "$IHEAD" 1
 					elif ((k == 0 || k == 2 || k == 5)); then
