@@ -9,14 +9,15 @@ ITEM_NAME=("GOLD COIN" "LUCKY CHARM" "STAR ROCKET" "DARUMA SHIELD" "CURSED ORB" 
 # ---- the renderer ----
 render_start() {
 	render_stop
-	local a=awk
-	command -v gawk >/dev/null && a=gawk
-	command -v mawk >/dev/null && a=mawk
+	local a=(awk)
+	command -v gawk >/dev/null && a=(gawk)
+	# mawk reads input in big blocks unless told not to, which would freeze the game
+	command -v mawk >/dev/null && a=(mawk -W interactive)
 	if [[ -n $RTTY ]] || { [[ -c /dev/tty ]] && { : >/dev/tty; } 2>/dev/null; }; then
-		coproc RND { exec "$a" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty="${RTTY:-/dev/tty}" -f "$HANABI/lib/runner.awk"; }
+		coproc RND { exec "${a[@]}" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty="${RTTY:-/dev/tty}" -f "$HANABI/lib/runner.awk"; }
 	else
 		# no /dev/tty: the renderer draws through its stderr, pointed at the screen
-		coproc RND { exec "$a" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty=/dev/stderr -f "$HANABI/lib/runner.awk" 2>&"${SCREEN_FD:-2}"; }
+		coproc RND { exec "${a[@]}" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty=/dev/stderr -f "$HANABI/lib/runner.awk" 2>&"${SCREEN_FD:-2}"; }
 	fi
 	RIN=${RND[1]} ROUT=${RND[0]} RBUSY=0 EVQ=
 	printf '%s' "$E[0m$E[2J"
