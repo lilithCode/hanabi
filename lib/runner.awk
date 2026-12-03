@@ -337,7 +337,7 @@ function wd(t) { return t <= 0 ? S0 * t : S0 * (t + RAMP * t * t / (2 * LEN)) }
 function speed_at(t) { return t <= 0 ? S0 : S0 * (1 + RAMP * t / LEN) }
 
 function reset_level() {
-	NO = 0; OH = 0; NI = 0; NP = 0; NTP = 0; BOSSN = ""; BOSSHP = 0; BOSSDT = -1e9; BOSSF = -1e9; BIGT = -1e9; SHK = -1e9; FLS = -1e9; DARKT = -1e9
+	NO = 0; OH = 0; NI = 0; NP = 0; NS = 0; NR = 0; split("", RT0); NTP = 0; BOSSN = ""; BOSSHP = 0; BOSSDT = -1e9; BOSSF = -1e9; BIGT = -1e9; SHK = -1e9; FLS = -1e9; DARKT = -1e9
 	DS = 20; FIN = 0; NU = 0; SPOT = ""; CUT = 0; SAYT = ""
 	S0 = .1; RAMP = .3; LEN = 120000; LEAD = 24; AIR = 600; BEAT = 500000; OFFS = 0
 	split("", OJ); split("", OV); split("", IG)
@@ -363,7 +363,7 @@ function burst(x, y, fam, n, big,    i, a, s) {
 	for (i = 0; i < n; i++) {
 		a = 6.2832 * i / n + rand() * .2
 		s = (big ? .05 : .035) * (i % 2 ? 1 : .55 + rand() * .45)
-		part(x, y, cos(a) * s * 1.6, sin(a) * s, 700 + rand() * 600, fam, 0)
+		part(x, y, cos(a) * s * 1.6, sin(a) * s, 700 + rand() * 600, fam, big ? 7 : 0)
 	}
 	part(x, y, 0, 0, 120, 5, 3)
 }
@@ -371,6 +371,62 @@ function rocket(x0, y0, x1, y1, fam, n, ms) {
 	if (NP >= 700) return
 	part(x0, y0, (x1 - x0) / ms, (y1 - y0) / ms, ms, fam, 1)
 	PN[NP - 1] = n
+}
+# a shot is a big firework that flies in an arc and follows its target
+# SK: obstacle index, -1 a spot in the sky, -2 the boss
+function shot(k, tx, ty, fam) {
+	if (NS >= 12) return
+	SX0[NS] = PX + 6; SY0[NS] = (PLY ? PLY : GYL - 22) + 8
+	SK[NS] = k; STX[NS] = tx; STY[NS] = ty; SF[NS] = fam; ST0[NS] = T; NS++
+}
+function shot_at(i, u) {
+	# where shot i is at u (0 to 1) along its arc
+	if (SK[i] >= 0) { ob_pos(SK[i]); STX[i] = OPX; STY[i] = OPY + int(OPH / 2) }
+	else if (SK[i] == -2) { STX[i] = BOSSX; STY[i] = BOSSY }
+	SHX = (1 - u) * (1 - u) * SX0[i] + 2 * u * (1 - u) * (SX0[i] + STX[i]) / 2 + u * u * STX[i]
+	SHY = (1 - u) * (1 - u) * SY0[i] + 2 * u * (1 - u) * ((SY0[i] + STY[i]) / 2 - 14) + u * u * STY[i]
+}
+function shots(    i, j, u, a, x, y, c, b) {
+	j = 0
+	for (i = 0; i < NS; i++) {
+		u = (T - ST0[i]) / 240
+		if (u >= 1) {
+			# it hits: a big burst, a ring, and the target is gone
+			shot_at(i, 1)
+			if (SK[i] >= 0) OJ[SK[i]] = "X"
+			burst(STX[i], STY[i], SF[i], SK[i] == -1 ? 50 : 80, 1)
+			burst(STX[i], STY[i], 5, 24, 0)
+			RX[NR % 8] = STX[i]; RY[NR % 8] = STY[i]; RT0[NR % 8] = T; RF[NR % 8] = SF[i]; NR++
+			if (SK[i] != -1) SHK = T + 120
+			continue
+		}
+		# the trail, thick at the front
+		for (a = 14; a >= 1; a--) {
+			b = u - a * .02; if (b < 0) continue
+			shot_at(i, b); x = int(SHX); y = int(SHY)
+			c = FW[SF[i], a < 5 ? 0 : a < 10 ? 1 : 2]
+			if (a < 8) rect(x - 1, y - 1, 3, 3, c)
+			else { put(x, y, c); put(x + 1, y, c) }
+		}
+		shot_at(i, u); x = int(SHX); y = int(SHY)
+		# the head: a bright core with a colored glow
+		rect(x - 3, y - 2, 7, 5, FW[SF[i], 1]); rect(x - 2, y - 3, 5, 7, FW[SF[i], 1])
+		rect(x - 2, y - 1, 5, 3, FW[SF[i], 0]); rect(x - 1, y - 2, 3, 5, FW[SF[i], 0])
+		rect(x - 1, y - 1, 3, 3, C["white"])
+		if (rand() < .6) part(x, y, (rand() - .5) * .03, (rand() - .5) * .03, 220, SF[i], 0)
+		if (j != i) { SX0[j] = SX0[i]; SY0[j] = SY0[i]; SK[j] = SK[i]; STX[j] = STX[i]; STY[j] = STY[i]; SF[j] = SF[i]; ST0[j] = ST0[i] }
+		j++
+	}
+	NS = j
+	# rings from the bursts
+	for (i = 0; i < 8 && i < NR; i++) {
+		u = (T - RT0[i]) / 260
+		if (u < 0 || u >= 1) continue
+		if (u < .25) { rect(RX[i] - 5, RY[i] - 3, 11, 7, C["white"]); rect(RX[i] - 3, RY[i] - 5, 7, 11, C["white"]) }
+		b = 3 + u * 18
+		c = u < .5 ? C["white"] : FW[RF[i], 0]
+		for (a = 0; a < 40; a++) put(int(RX[i] + cos(a * .157) * b * 1.3), int(RY[i] + sin(a * .157) * b), c)
+	}
 }
 function step_parts(dt,    i, j) {
 	j = 0
@@ -381,7 +437,7 @@ function step_parts(dt,    i, j) {
 			continue
 		}
 		PXs[i] += PVX[i] * dt; PYs[i] += PVY[i] * dt
-		if (PK[i] == 0) { PVY[i] += .00004 * dt; PVX[i] *= .996; PVY[i] *= .996 }
+		if (PK[i] == 0 || PK[i] == 7) { PVY[i] += .00004 * dt; PVX[i] *= .996; PVY[i] *= .996 }
 		else if (PK[i] == 2) PVY[i] += .00002 * dt
 		else if (PK[i] == 4) PVX[i] = -.03 + .02 * sin(PL[i] / 200)
 		else if (PK[i] == 6) { PVX[i] += (rand() - .5) * .002; PVY[i] += (rand() - .5) * .002 }
@@ -404,6 +460,7 @@ function draw_parts(    i, f, c, x, y, k) {
 			continue
 		}
 		put(x, y, c)
+		if (k == 7 && f > .4) { put(x + 1, y, c); put(x, y + 1, c); put(x + 1, y + 1, c) }
 		if (k == 1) put(x, y + 1, FW[5, 0])
 	}
 }
@@ -433,7 +490,7 @@ $1 == "H" { hit($2 + 0, $3 + 0); next }
 $1 == "M" { OJ[$2 + 0] = "M"; popup("MISS", C["red"]); SHK = T + 220; next }
 $1 == "MB" { OJ[$2 + 0] = "B"; popup("BLOCKED!", C["cyan"]); burst(PX, GYL - 11, 2, 16, 0); next }
 $1 == "FW" { firework($2 + 0, $3 + 0, $4 + 0); next }
-$1 == "SHOT" { rocket(PX + 6, GYL - 14 - jumpy(), PX + 60 + rand() * 40, H * .25, int(rand() * NFAM), 14, 380); next }
+$1 == "SHOT" { shot(-1, PX + 50 + rand() * 40, H * .2 + rand() * H * .15, int(rand() * NFAM)); next }
 $1 == "BOMB" { bomb(); next }
 $1 == "BIG" { BIGS = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ /, "", BIGS); BIGC = C[$2]; BIGT = T; BIGD = $3 + 0; BIGSUB = ""; next }
 $1 == "SUB" { BIGSUB = $0; sub(/^[^ ]+ [^ ]+ ([0-9]+ )?/, "", BIGSUB); BIGSC = C[$2]; next }
@@ -454,11 +511,9 @@ $1 == "Q" { exit }
 function hit(k, q,    i) {
 	OJ[k] = "H"
 	popup(q == 3 ? "PERFECT" : q == 2 ? "GREAT" : "GOOD", q == 3 ? C["gold"] : q == 2 ? C["cyan"] : C["green"])
-	if (OY[k] == 2) {
-		ob_pos(k)
-		rocket(PX + 7, GYL - 14 - jumpy(), OPX, OPY + OPH / 2, int(rand() * NFAM), 26, 120)
-	} else for (i = 0; i < 6; i++) part(PX + rand() * 8 - 4, GYL - 4, (rand() - .5) * .06, -rand() * .05, 300, q == 3 ? 1 : 2, 0)
-	if (BOSSN != "" && BOSSHP > 0 && q >= 2) rocket(PX + 7, GYL - 14 - jumpy(), BOSSX, BOSSY, int(rand() * NFAM), 10, 260)
+	if (OY[k] == 2) shot(k, 0, 0, int(rand() * NFAM))
+	else for (i = 0; i < 6; i++) part(PX + rand() * 8 - 4, GYL - 4, (rand() - .5) * .06, -rand() * .05, 300, q == 3 ? 1 : 2, 0)
+	if (BOSSN != "" && BOSSHP > 0 && q >= 2) shot(-2, 0, 0, int(rand() * NFAM))
 }
 function got_item(i,    k) {
 	k = IK[i]
@@ -573,7 +628,7 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 	while (OH < NO && PX + LEAD + wd(OT[OH]) - CAM < -40) OH++
 	for (k = OH; k < NO; k++) {
 		if (PX + LEAD + wd(OT[k]) - CAM > W + 40) break
-		if (OJ[k] == "H" && OY[k] == 2) continue
+		if (OJ[k] == "X") continue
 		ob_pos(k)
 		if (OPN ~ /wheel/ && rand() < .25) part(OPX + 6, OPY + 2 + rand() * 6, .02, -.01, 200, 6, 2)
 		if (OPN == "kitsune" && rand() < .2) part(OPX - 6 + rand() * 12, OPY + OPH, 0, -.02, 300, 2, 2)
@@ -603,6 +658,7 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 	# a high jump goes in front of the score, not behind it
 	if (!CUT && PLY < 24) draw_player()
 	draw_text_fx()
+	shots()
 	if (SPOT != "") spotlight()
 	if (CUT && SAYT != "") dialog()
 	overlay()
