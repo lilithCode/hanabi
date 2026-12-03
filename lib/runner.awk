@@ -52,10 +52,9 @@ function palette(    n, s, i, c3) {
 	for (i = 0; i < 4; i++) { split(s[i + 1], c3, ","); TRC[i] = col("tr" i, c3[1], c3[2], c3[3]) }
 	split("66,32,74 40,22,62 52,22,64 28,36,66", s, " ")
 	for (i = 0; i < 4; i++) { split(s[i + 1], c3, ","); WNC[i] = col("wn" i, c3[1], c3[2], c3[3]) }
-	# stars, moon kind (1 moon, 2 sunset, 3 pink moon), weather (1 petals, 2 snow, 3 fireflies)
+	# stars, moon kind (1 moon, 2 sunset, 3 pink moon)
 	STARS[0] = 0; STARS[1] = 1; STARS[2] = 1; STARS[3] = 1
 	MOONK[0] = 2; MOONK[1] = 1; MOONK[2] = 3; MOONK[3] = 1
-	WX[0] = 3; WX[1] = 0; WX[2] = 1; WX[3] = 2
 	col("star", 255, 250, 228); col("star2", 170, 160, 220)
 	col("moon", 255, 242, 206); col("moon2", 226, 206, 168)
 	col("sun", 255, 150, 80); col("sun2", 255, 200, 110); col("pmoon", 255, 200, 226); col("pmoon2", 236, 150, 190)
@@ -591,7 +590,6 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 	if (!CUT || CUTL == "kuro") draw_shadow()
 	if (CUT) draw_cut()
 	step_parts(dt)
-	weather(COLTH[int(W / 2)])
 	draw_parts()
 
 	if (T < DARKT) dim_all()
@@ -615,13 +613,6 @@ function moon(kind,    y, x, dd, c1, c2, r, mx, my) {
 		if (dd <= r * r && x >= 0 && x < W && y >= 0 && y < SKYTOP[x])
 			buf[y * W + x] = (kind == 2) ? ((y - my) % 3 == 0 && y > my ? c2 : c1) : (dd > (r - 1.5) ^ 2 || (x - mx + 2) ^ 2 + (y - my + 1) ^ 2 * 4 < 6) ? c2 : c1
 	}
-}
-
-function weather(th,    n) {
-	n = WX[th]
-	if (n == 1 && rand() < .06) part(rand() * W * 1.2, -2, -.03, .015 + rand() * .01, 6000, 0, 4)
-	else if (n == 2 && rand() < .07) part(rand() * W * 1.2, -2, -.02 - rand() * .02, .02 + rand() * .015, 6000, 5, 5)
-	else if (n == 3 && rand() < .02) part(rand() * W, GYL - 10 - rand() * 30, -.01, 0, 2500, 1, 6)
 }
 
 # a small colored arrow that says which key to press
