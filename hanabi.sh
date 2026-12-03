@@ -28,7 +28,7 @@ hanabi $VERSION - run across a festival night to find your brother
   hanabi reset                forget scores and story progress
   hanabi help                 show this
 
-Keys: Space/Up jump, Down slide, Right firework, 1 2 3 powers, Esc pause.
+Keys: Up jump, Down slide, Space firework, 1 2 3 powers, Esc pause.
 EOF
 }
 

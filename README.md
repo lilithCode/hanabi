@@ -27,9 +27,9 @@ One full story takes a couple of hours. Finding every ending takes a lot longer.
 
 | Key | What it does |
 | --- | --- |
-| Space, Up, W, Z | jump over barrels, drums and fire wheels |
+| Up, W, Z | jump over barrels, drums and fire wheels |
 | Down, S | slide under banners, shrine ropes and kites |
-| Right, D, Enter | shoot a firework at ghosts, foxes and umbrella spirits |
+| Space, Right, D, Enter | shoot a firework at ghosts, foxes and umbrella spirits |
 | 1 2 3 | use a power from your bag |
 | Esc | pause |
 

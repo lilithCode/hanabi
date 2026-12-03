@@ -176,13 +176,13 @@ how_to_play() {
 			ev "U t c $((by + 5)) 1 gold HOW TO RUN   1/3"
 			y=$((by + 16))
 			ev "U spr barrel $((bx + 8)) $y 0 - 1"
-			ev "U t $x $((y + 2)) 1 white JUMP:  SPACE, UP, W OR Z"
+			ev "U t $x $((y + 2)) 1 white JUMP:  UP, W OR Z"
 			y=$((y + 16))
 			ev "U spr rope $((bx + 4)) $y 0 - 1"
 			ev "U t $x $((y + 2)) 1 white SLIDE: DOWN OR S"
 			y=$((y + 16))
 			ev "U spr ghost0 $((bx + 8)) $((y - 2)) 1 - 1"
-			ev "U t $x $((y + 2)) 1 white FIREWORK: RIGHT, D OR ENTER"
+			ev "U t $x $((y + 2)) 1 white FIREWORK: SPACE OR RIGHT"
 			y=$((y + 17))
 			ev "U t $((bx + 8)) $y 1 lav PRESS WHEN THE ARROW FLASHES."
 			ev "U t $((bx + 8)) $((y + 9)) 1 lav ON THE BEAT = PERFECT."
