@@ -3,6 +3,8 @@
 E=$'\e'
 
 term_init() {
+	# a copy of the screen, for the renderer when there is no /dev/tty
+	exec {SCREEN_FD}>&1
 	OLD_STTY=$(stty -g)
 	stty -echo -icanon min 1 time 0
 	# mouse clicks come in as keys too

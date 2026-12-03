@@ -59,12 +59,18 @@ best_put() {
 # Fills SONG_* arrays with every level: bundled ones first, then imported ones
 songs_scan() {
 	SONG_FILE=() SONG_ID=() SONG_TITLE=() SONG_ARTIST=() SONG_BPM=() SONG_LEN=() SONG_PREVIEW=()
-	local f k v id n=0 files
+	local f k v id n=0 files list
 	# bundled songs in their "order", then imported ones
-	mapfile -t files < <(
-		for f in "$HANABI"/maps/*.map; do echo "$(awk '$1 == "order" { print $2; exit }' "$f") $f"; done | sort -n | cut -d' ' -f2-
-		for f in "$DATA_DIR"/songs/*/*.map; do [[ -f $f ]] && echo "$f"; done
+	# (no <(...) here: some machines have no /dev/fd)
+	list=$(
+		for f in "$HANABI"/maps/*.map; do echo "$(awk '$1 == "order" { print $2; exit }' "$f") $f"; done | sort -n
 	)
+	files=()
+	while read -r k f; do
+		[[ -z $f ]] && f=$k
+		[[ -n $f ]] && files+=("$f")
+	done <<<"$list"
+	for f in "$DATA_DIR"/songs/*/*.map; do [[ -f $f ]] && files+=("$f"); done
 	for f in "${files[@]}"; do
 		[[ -f $f ]] || continue
 		id=${f##*/}

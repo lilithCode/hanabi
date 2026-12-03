@@ -12,7 +12,12 @@ render_start() {
 	local a=awk
 	command -v gawk >/dev/null && a=gawk
 	command -v mawk >/dev/null && a=mawk
-	coproc RND { exec "$a" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty="${RTTY:-/dev/tty}" -f "$HANABI/lib/runner.awk"; }
+	if [[ -n $RTTY ]] || { [[ -c /dev/tty ]] && { : >/dev/tty; } 2>/dev/null; }; then
+		coproc RND { exec "$a" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty="${RTTY:-/dev/tty}" -f "$HANABI/lib/runner.awk"; }
+	else
+		# no /dev/tty: the renderer draws through its stderr, pointed at the screen
+		coproc RND { exec "$a" -v cols="$COLS" -v rows="$ROWS" -v sprites="$HANABI/assets/pixel/sprites.txt" -v tty=/dev/stderr -f "$HANABI/lib/runner.awk" 2>&"${SCREEN_FD:-2}"; }
+	fi
 	RIN=${RND[1]} ROUT=${RND[0]} RBUSY=0 EVQ=
 	printf '%s' "$E[0m$E[2J"
 }
@@ -79,7 +84,8 @@ rsync() { ((RBUSY)) && read -r -t 2 -u "$ROUT" _; RBUSY=0; }
 level_build() {
 	local gap
 	case $1 in easy) gap=650 ;; hard) gap=300 ;; *) gap=430 ;; esac
-	mapfile -t OBL < <(
+	local obl
+	obl=$(
 		for i in "${!NT[@]}"; do echo "${NT[i]} ${NL[i]}"; done |
 			awk -v gap="$gap" -v first="$2" -v seed="$RANDOM" '
 			BEGIN { srand(seed) }
@@ -112,6 +118,8 @@ level_build() {
 				}
 			}'
 	)
+	OBL=()
+	[[ -n $obl ]] && mapfile -t OBL <<<"$obl"
 	OB_T=() OB_Y=() OB_J=() OB_V=() IT_T=() IT_K=() IT_D=()
 	local l a b c
 	for l in "${OBL[@]}"; do

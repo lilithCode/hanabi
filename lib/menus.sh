@@ -52,20 +52,27 @@ title_screen() {
 			continue
 		fi
 		# the logo shrinks on short terminals so the menu still fits
-		local z=5 ly=$((ROWS * 2 * 6 / 100))
-		((ROWS * 2 < 130)) && z=4
-		((ROWS * 2 < 90)) && z=3
-		my=$((ly + 7 * z + 19)) bh=$((${#items[@]} * 9 + 7))
+		# z logo size, sp menu line gap, sub shows the subtitle
+		local z ly sp=9 h2=$((ROWS * 2)) zs sub
+		for zs in 5:9:1 4:9:1 3:9:1 3:8:1 2:8:1 2:8:0 1:8:0; do
+			IFS=: read -r z sp sub <<<"$zs"
+			((COLS < 124)) && sub=0
+			((sub)) && ly=$((h2 * 6 / 100)) || ly=2
+			my=$((ly + 7 * z + (sub ? 17 : 5))) bh=$((${#items[@]} * sp + 7))
+			((my + bh <= h2 - 2)) && break
+		done
+		bw=110
+		((bw > COLS - 4)) && bw=$((COLS - 4))
 		ev "UC"
 		ev "U t c $ly $z grad HANABI"
-		ev "U t c $((ly + 7 * z + 6)) 1 lav FIND REN BEFORE DAWN"
+		((sub)) && ev "U t c $((ly + 7 * z + 5)) 1 lav FIND REN BEFORE DAWN"
 		ev "U box $(((COLS - bw) / 2)) $my $bw $bh"
 		for i in "${!items[@]}"; do
-			y=$((my + 4 + i * 9))
+			y=$((my + 4 + i * sp))
 			if ((i == sel)); then ev "U t c $y 1 gold > ${items[i]} <"; else ev "U t c $y 1 white ${items[i]}"; fi
 		done
 		# small terminals get chunky pixels, tell how to fix it
-		((COLS < 170)) && ev "U t c $((ROWS * 2 - 9)) 1 gold ZOOM OUT: CTRL SHIFT -"
+		((COLS < 170 && my + bh + 11 <= h2)) && ev "U t c $((h2 - 9)) 1 gold ZOOM OUT: CTRL SHIFT -"
 		ui_frame
 		key 0.03 || continue
 		case $KEY in
