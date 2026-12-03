@@ -618,24 +618,22 @@ function moon(kind,    y, x, dd, c1, c2, r, mx, my) {
 	}
 }
 
-# a small colored arrow that says which key to press
-function icon(x, y, typ, t, k,    c, d) {
+# a colored arrow over each obstacle that says which key to press
+function icon(x, y, typ, t, k,    c, d, rows, n, r, a, ch) {
 	if (OJ[k] != "" || CUT) return
 	d = t - T
 	c = typ == 0 ? C["cyan"] : typ == 1 ? C["green"] : C["gold"]
 	if (d < 300 && int(T / 60) % 2) c = C["white"]
-	if (typ == 0) {
-		put(x, y, c); put(x - 1, y + 1, c); put(x, y + 1, c); put(x + 1, y + 1, c)
-		put(x - 2, y + 2, c); put(x - 1, y + 2, c); put(x, y + 2, c); put(x + 1, y + 2, c); put(x + 2, y + 2, c)
-		put(x, y + 3, c); put(x, y + 4, c)
-	} else if (typ == 1) {
-		put(x, y, c); put(x, y + 1, c)
-		put(x - 2, y + 2, c); put(x - 1, y + 2, c); put(x, y + 2, c); put(x + 1, y + 2, c); put(x + 2, y + 2, c)
-		put(x - 1, y + 3, c); put(x, y + 3, c); put(x + 1, y + 3, c); put(x, y + 4, c)
-	} else {
-		put(x - 2, y + 2, c); put(x - 1, y + 2, c); put(x, y + 2, c); put(x + 1, y + 2, c)
-		put(x, y, c); put(x + 1, y + 1, c); put(x + 2, y + 2, c); put(x + 1, y + 3, c); put(x, y + 4, c)
+	if (typ == 0) n = split("...#...|..###..|.#####.|#######|..###..|..###..|..###..", rows, "|")
+	else if (typ == 1) n = split("..###..|..###..|..###..|#######|.#####.|..###..|...#...", rows, "|")
+	else n = split("...#...|...##..|######.|#######|######.|...##..|...#...", rows, "|")
+	x -= 3; y -= 4
+	# outline first, then the arrow
+	for (r = 0; r < n; r++) for (a = 0; a < 7; a++) if (substr(rows[r + 1], a + 1, 1) == "#") {
+		put(x + a - 1, y + r, C["outline"]); put(x + a + 1, y + r, C["outline"])
+		put(x + a, y + r - 1, C["outline"]); put(x + a, y + r + 1, C["outline"])
 	}
+	for (r = 0; r < n; r++) for (a = 0; a < 7; a++) if (substr(rows[r + 1], a + 1, 1) == "#") put(x + a, y + r, c)
 }
 
 function draw_player(    name, x, y, f, i, a, cx, cy) {
