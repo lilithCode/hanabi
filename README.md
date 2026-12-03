@@ -1,29 +1,33 @@
 # hanabi.sh
 
-A pixel art rhythm runner that lives in your terminal. Written in bash and awk.
+A pixel art rhythm runner that runs in your terminal, written in bash and awk.
 
-![title](docs/title.png)
+![title](docs/title.jpg)
 
 ## The story
 
-Hoshimachi, the night of the summer festival. Once a year the door to the spirit world opens for one night.
+So it's Hoshimachi, on the night of the summer festival. That's the one night a year when the door to the spirit world is left open.
 
-Hana takes her little brother Ren to scoop goldfish. Ren follows a lantern that walks by itself, every light in town goes out, and when they come back on, Ren is gone. Kurokage, a shadow that eats light, has taken him into the spirit festival.
+Hana takes her little brother Ren out to scoop goldfish. Then Ren goes off after a lantern that's walking about on its own, and every light in town goes out. When they flicker back on he's gone. Kurokage took him, a shadow that feeds on light, and dragged him off into the spirit festival.
 
-The only light left is Hibi, the tiny spark of grandpa's last firework. Hibi only shines while Hana moves to the music. So Hana runs, over the rooftops, on the beat, with the shadow right behind her.
+All that's left glowing is Hibi, a tiny spark from grandpa's last firework, and it only shines while Hana keeps moving to the music. So off she runs across the rooftops on the beat, with the shadow right on her heels.
 
-Ren's memories are locked behind spirit seals all over the festival. Break the seals and you get his things back. Find too few and he might come home without remembering his sister.
+Ren's memories have been locked away behind spirit seals dotted around the festival. Break a seal and you get some of his things back. Find too few though and he might come home not remembering his own sister. You'll spot him at the end of every run, stuck in a shadow cage, but getting him out takes the whole night.
 
-- 16 chapters across 4 places: Hoshimachi, Lantern Street, Sakura Hill and the Frost Shrine
-- a spirit boss at the end of every place
-- choices that matter: help the spirits or fight them, set bosses free or seal them
+![story](docs/story.jpg)
+
+- 16 chapters over 4 places: Hoshimachi, Lantern Street, Sakura Hill and the Frost Shrine
+- a spirit boss waiting at the end of each place
+- choices that actually matter: help the spirits or fight them, let bosses go or seal them
 - 4 endings, depending on how many clues you find and how kind you are
 
-One full story takes a couple of hours. Finding every ending takes a lot longer.
+A full run of the story takes a couple of hours. Getting every ending takes a good while longer.
 
-![run](docs/run.png)
+![chapter](docs/chapter.jpg)
 
 ## How to play
+
+![run](docs/run.jpg)
 
 | Key | What it does |
 | --- | --- |
@@ -32,29 +36,35 @@ One full story takes a couple of hours. Finding every ending takes a lot longer.
 | Space, Right, D, Enter | shoot a firework at ghosts, foxes and umbrella spirits |
 | Esc | pause |
 
-Press when the little arrow over an obstacle flashes. Right on the beat is a PERFECT.
+Stuff comes at you at three heights. Anything on the ground you jump over, anything hanging on strings you slide under, and the spirits up in the sky you shoot. There's a coloured arrow over each one showing which key to press and it flashes when it's time. Get it right on the beat for a PERFECT.
 
-Every miss lets the shadow get closer. If it reaches Hana the run is over. Hitting the beat pushes it back.
+Miss and the shadow creeps closer. If it catches Hana that's the run over, but hitting the beat shoves it back again. Runs start off calm and get busier towards the end.
 
-**Pickups** work the moment Hana grabs them, no extra keys:
+**Pickups** kick in as soon as Hana grabs them, no extra keys needed:
 
-- Lucky charm: pushes the shadow back the moment you grab it (coins push it back a little too)
+- Gold coin: points, plus the shadow backs off a bit
+- Lucky charm: pushes the shadow back
 - Daruma: blocks your next miss
 - Star rocket: Fever right away (double points)
 - Firework bomb: clears everything on screen
-- Spirit wisp: Hana dodges by herself for a few seconds
+- Spirit wisp: Hana dodges on her own for a few seconds
 
-**Spirit gates**: when you reach a new place, a glowing torii gate comes running at you. Run into it and a spirit seal asks you a puzzle. It's a different kind each time: repeat the lantern pattern, answer the fox's riddle, light all the stone lanterns, find the next number, unscramble a word or spot the odd one out. A short card explains each one before the clock starts. Break the seal and you get a shield that blocks your next miss.
+**Spirit gates**: whenever you reach a new place a glowing torii gate comes running at you. Run into it and a spirit seal sets you a puzzle. You get a different kind each time. You might have to repeat the lantern pattern, answer the fox's riddle or light all the stone lanterns, or find the next number, unscramble a word or spot the odd one out. Before the clock starts a short card tells you what to do. Break the seal and you're given a shield that blocks your next miss.
 
-The first time you meet something new, the game stops and tells you what it is.
+![puzzle](docs/puzzle.jpg)
 
-![puzzle](docs/puzzle.png)
+The first time something new shows up, the game stops and tells you what it is. If you forget the keys there's a How to Play page in the menu too.
+
+<p>
+<img src="docs/how-to-play.jpg" width="49%">
+<img src="docs/paused.jpg" width="49%">
+</p>
 
 ## Install
 
-You need bash 5, awk (gawk or mawk is faster), and a terminal with true color. For sound you need one of `pw-play`, `paplay`, `ffplay` or `mpv`.
+You'll need bash 5, awk (gawk or mawk is quicker) and a terminal that does true color. Sound needs one of `pw-play`, `paplay`, `ffplay` or `mpv`. If you haven't got any of them it still plays, just without sound.
 
-Every pixel is one terminal cell wide, so a smaller font means a sharper picture. 100x30 works, around 200x55 looks best. In kitty zoom out with Ctrl+Shift+Minus, in most other terminals with Ctrl+Minus. You can do it while the game is running.
+Each pixel takes up one terminal cell, so the smaller your font the sharper it looks. 100x30 is fine but about 200x55 looks best. To zoom out in kitty it's Ctrl+Shift+Minus, and in most other terminals Ctrl+Minus. You can do this with the game already running.
 
 ```
 git clone https://github.com/lilithCode/hanabi.git
@@ -69,7 +79,7 @@ Or put it on your PATH:
 hanabi
 ```
 
-On macOS install a newer bash first: `brew install bash`.
+If you're on macOS, get a newer bash first: `brew install bash`.
 
 ## More
 
@@ -81,11 +91,13 @@ hanabi songs                  list songs
 hanabi reset                  start over
 ```
 
-Imported songs show up in Free Run. The beat finder looks at the low, mid and high parts of the song and places obstacles on the beats.
+Songs you import turn up in Free Run. The beat finder listens to the low, mid and high parts of the song and puts obstacles on the beats.
+
+![title at night](docs/title-night.jpg)
 
 ## How it works
 
-bash runs the game: timing, keys, scoring, story and puzzles. A small awk program draws the picture. Every pixel is half of a `▀` character, so a terminal cell holds two pixels, and only the cells that changed get printed each frame. The sprites are plain text in `assets/pixel/sprites.txt`, one letter per pixel.
+Bash handles the game itself: timing, keys, scoring, the story and the puzzles. The picture is drawn by a small awk program. Each pixel is half of a `▀` character, which means one terminal cell holds two pixels, and only cells that changed get printed each frame. The sprites are just plain text in `assets/pixel/sprites.txt` with one letter per pixel.
 
 Progress is saved in `~/.config/hanabi/config` and scores in `~/.local/share/hanabi/scores`.
 
