@@ -1,6 +1,7 @@
-# Puzzle gates. When Hana reaches a new place, a spirit seal blocks the way
-# and she has to solve a puzzle. Powers from the bag can help.
+# Puzzle gates. When Hana runs into a spirit gate, a seal blocks the way
+# and she has to solve a puzzle.
 # puzzle_gate <memory N | riddle | lights N> sets PZ_RES: 0 solved, 1 failed, 2 blown open
+# the spec only sets how hard it is, the kind of puzzle is picked at random
 
 PZ_RIDDLES=(
 	"I CLIMB THE DARK SKY|AND FALL AS FLOWERS.|WHAT AM I?;A FIREWORK;A KITE;THE RAIN"
@@ -17,13 +18,14 @@ PZ_RIDDLES=(
 	"REN IS 7. HANA IS|TWICE HIS AGE. HOW OLD|IS SHE IN 2 YEARS?;16;14;18"
 )
 
-pz_layout() { # box height
+pz_layout() { # box height [width]
 	PW=$COLS PH=$((ROWS * 2))
-	PBW=140
+	PBW=${2:-140}
 	((PBW > PW - 4)) && PBW=$((PW - 4))
 	PBX=$(((PW - PBW) / 2))
 	PBH=$1
-	PBY=$(((PH - 22 - PBH) / 2))
+	((PBH > PH - 4)) && PBH=$((PH - 4))
+	PBY=$(((PH - 12 - PBH) / 2))
 	((PBY < 2)) && PBY=2
 }
 pz_ct() { PZU+="U t $((PBX + (PBW - ${#3} * 6 + 1) / 2)) $1 1 $2 $3"$'\n'; }
@@ -63,6 +65,19 @@ pz_head() { # title desc
 	fi
 }
 
+# a how-to card before each puzzle. The clock only starts after SPACE
+pz_intro() { # title lines
+	pz_layout 100 160
+	while :; do
+		now_ms
+		pz_head "$1" "$2"
+		((NOW / 400 % 2)) && pz_ct $((PBY + PBH - 16)) gold "SPACE: START"
+		pz_frame
+		key 0.03 || continue
+		case $KEY in SPACE | ENTER) break ;; esac
+	done
+	sfx move
+}
 pz_frame() {
 	EVQ+="UC"$'\n'"$PZU"
 	local n=$NOW
@@ -102,12 +117,12 @@ pz_memory() { # length
 	((gap > 18)) && gap=18
 	local x0=$((PBX + (PBW - 24 * z - 3 * gap) / 2)) ly=$((PBY + 34))
 	now_ms
-	t_next=$((NOW + 900))
+	t_next=$((NOW + 700))
 	while ((PZ_RES < 0)); do
 		now_ms
 		if [[ $phase == show ]] && ((NOW >= t_next)); then
-			if ((lit >= 0)); then lit=-1 t_next=$((NOW + 200)) step=$((step + 1))
-			elif ((step < n)); then lit=${seq[step]} t_next=$((NOW + 560)); sfx tick 60
+			if ((lit >= 0)); then lit=-1 t_next=$((NOW + 300)) step=$((step + 1))
+			elif ((step < n)); then lit=${seq[step]} t_next=$((NOW + 700)); sfx tick 60
 			else
 				phase=input inp=0
 				((PZ_END)) || PZ_END=$((NOW + 5000 + n * 1500)) PZ_LIM=$((5000 + n * 1500))
@@ -116,15 +131,15 @@ pz_memory() { # length
 		[[ $phase == input ]] && ((lit >= 0 && NOW > litend)) && lit=-1
 		[[ $phase == input ]] && ((NOW > PZ_END)) && { PZ_RES=1; pz_msg "TOO SLOW!"; break; }
 		if ((PZ_HINT)); then PZ_HINT=0 phase=show step=0 lit=-1 t_next=$((NOW + 500)); fi
-		pz_head "LANTERN SEAL" "WATCH THE LANTERNS,|THEN REPEAT THEM."
+		pz_head "LANTERN SEAL" "REMEMBER THE ORDER,|THEN PRESS THE ARROWS."
 		for i in 0 1 2 3; do
 			x=$((x0 + i * (6 * z + gap)))
 			PZU+="U lan $x $ly $z ${cols[i]} $((lit == i))"$'\n'
 			PZU+="U t $((x + 3 * z - (${#names[i]} * 6 - 1) / 2)) $((ly + 9 * z + 3)) 1 $( ((lit == i)) && echo white || echo dim) ${names[i]}"$'\n'
 		done
 		y=$((ly + 9 * z + 14))
-		if [[ $phase == show ]]; then pz_ct "$y" lav "WATCH..."
-		else pz_ct "$y" gold "YOUR TURN  $inp/$n"; fi
+		if [[ $phase == show ]]; then pz_ct "$y" lav "WATCH...  $((step < n ? step + 1 : n))/$n"
+		else pz_ct "$y" gold "YOUR TURN! $inp/$n"; fi
 		pz_frame
 		key 0.03 || continue
 		case $KEY in 1 | 2 | 3) pz_power $((KEY - 1)); continue ;; esac
@@ -146,8 +161,9 @@ pz_memory() { # length
 	done
 }
 
-pz_riddle() {
-	local r=${PZ_RIDDLES[RANDOM % ${#PZ_RIDDLES[@]}]} q ans=() good i j t sel=0 gone=-1 y
+# a question with 3 answers, the first one right: pz_choice title sprite "question;right;wrong;wrong" fail-message
+pz_choice() {
+	local r=$3 q ans=() good i j t sel=0 gone=-1 y a b c
 	IFS=';' read -r q a b c <<<"$r"
 	ans=("$a" "$b" "$c")
 	# shuffle the answers, remember where the right one went
@@ -157,7 +173,7 @@ pz_riddle() {
 		t=${ans[i]} ans[i]=${ans[j]} ans[j]=$t
 		if ((good == i)); then good=$j; elif ((good == j)); then good=$i; fi
 	done
-	pz_layout 98
+	pz_layout 88
 	now_ms
 	PZ_END=$((NOW + 25000)) PZ_LIM=25000
 	while ((PZ_RES < 0)); do
@@ -168,15 +184,15 @@ pz_riddle() {
 			for i in 0 1 2; do ((i != good && i != gone)) && { gone=$i; break; }; done
 			((sel == gone)) && sel=$good
 		fi
-		pz_head "FOX RIDDLE" "$q"
-		PZU+="U spr kitsune $((PBX + 4)) $((PBY + 3)) 0 - 1"$'\n'
+		pz_head "$1" "$q"
+		PZU+="U spr $2 $((PBX + 4)) $((PBY + 3)) 0 - 1"$'\n'
 		for i in 0 1 2; do
-			y=$((PBY + 48 + i * 11))
+			y=$((PBY + 44 + i * 9))
 			if ((i == gone)); then PZU+="U t $((PBX + 20)) $y 1 dark   ${ans[i]}"$'\n'
 			elif ((i == sel)); then PZU+="U t $((PBX + 20)) $y 1 gold > ${ans[i]}"$'\n'
 			else PZU+="U t $((PBX + 20)) $y 1 white   ${ans[i]}"$'\n'; fi
 		done
-		pz_ct $((PBY + PBH - 15)) dim "ENTER: ANSWER"
+		((PBH >= 86)) && pz_ct $((PBY + PBH - 15)) dim "UP DOWN, SPACE: ANSWER"
 		pz_frame
 		key 0.03 || continue
 		case $KEY in
@@ -186,10 +202,106 @@ pz_riddle() {
 		ENTER | SPACE)
 			if ((sel == good)); then PZ_RES=0
 			elif ((PZ_LIFE)); then PZ_LIFE=0 gone=$sel sel=$good; pz_msg "WRONG! THE DARUMA SAVED YOU"; sfx back
-			else PZ_RES=1; pz_msg "THE FOX LAUGHS AT YOU..."; fi
+			else PZ_RES=1; pz_msg "$4"; fi
 			;;
 		esac
 	done
+}
+
+# a riddle not seen for a while
+pz_riddle() {
+	local n=${#PZ_RIDDLES[@]} k
+	((${#PZ_RUSED} >= n)) && PZ_RUSED=
+	k=$((RANDOM % n))
+	while [[ $PZ_RUSED == *"<$k>"* ]]; do k=$(((k + 1) % n)); done
+	PZ_RUSED+="<$k>"
+	pz_choice "FOX RIDDLE" kitsune "${PZ_RIDDLES[k]}" "THE FOX LAUGHS AT YOU..."
+}
+
+# what number comes next
+pz_seq() {
+	local a d f q ans w1 w2
+	f=$((RANDOM % 4))
+	case $f in
+	0) a=$((RANDOM % 9 + 1)) d=$((RANDOM % 8 + 2)); q="$a  $((a + d))  $((a + 2 * d))  $((a + 3 * d))"; ans=$((a + 4 * d)) ;;
+	1) a=$((RANDOM % 5 + 1)); q="$a  $((a * 2))  $((a * 4))  $((a * 8))"; ans=$((a * 16)) ;;
+	2) a=$((RANDOM % 9 + 1)); q="$a  $((a + 1))  $((a + 3))  $((a + 6))"; ans=$((a + 10)) ;;
+	3) a=$((RANDOM % 50 + 50)) d=$((RANDOM % 7 + 3)); q="$a  $((a - d))  $((a - 2 * d))  $((a - 3 * d))"; ans=$((a - 4 * d)) ;;
+	esac
+	w1=$((ans + 1 + RANDOM % 3)) w2=$((ans - 1 - RANDOM % 3))
+	((w2 < 1)) && w2=$((ans + 5))
+	pz_choice "NUMBER CHARMS" omamori "WHAT COMES NEXT?||$q  ?;$ans;$w1;$w2" "WRONG NUMBER..."
+}
+
+# put the letters of a festival word back in order
+PZ_WORDS=(LANTERN KITSUNE TAIKO SAKURA YUKATA DARUMA HANABI TORII MOCHI KIMONO SHRINE SPIRIT FIREFLY GOLDFISH UMBRELLA FESTIVAL DRAGON PAPER)
+pz_word() {
+	local n=${#PZ_WORDS[@]} w s l i j t o1 o2
+	w=${PZ_WORDS[RANDOM % n]}
+	s=$w
+	while [[ $s == "$w" ]]; do
+		l=() s=
+		for ((i = 0; i < ${#w}; i++)); do l+=("${w:i:1}"); done
+		for ((i = ${#l[@]} - 1; i > 0; i--)); do j=$((RANDOM % (i + 1))) t=${l[i]} l[i]=${l[j]} l[j]=$t; done
+		s="${l[*]}"; s=${s// /}
+	done
+	o1=$w o2=$w
+	while [[ $o1 == "$w" ]]; do o1=${PZ_WORDS[RANDOM % n]}; done
+	while [[ $o2 == "$w" || $o2 == "$o1" ]]; do o2=${PZ_WORDS[RANDOM % n]}; done
+	pz_choice "MIXED UP WORD" star "WHICH WORD IS THIS?||${l[*]};$w;$o1;$o2" "WRONG WORD..."
+}
+
+# one spirit in the row is turned the other way. find it
+pz_odd() { # how many
+	local n=$1 odd sel=0 i x y sp step sps=(run0 umbrella ghost0) sw=(16 14 14) sh=(22 17 16) w h
+	i=$((RANDOM % 3))
+	sp=${sps[i]} w=${sw[i]} h=${sh[i]}
+	odd=$((RANDOM % n))
+	pz_layout 86
+	step=$(((PBW - 8) / n))
+	((step > w + 8)) && step=$((w + 8))
+	local x0=$((PBX + (PBW - step * n) / 2 + (step - w) / 2)) ly=$((PBY + 34 + (22 - h) / 2))
+	now_ms
+	PZ_END=$((NOW + 20000)) PZ_LIM=20000
+	while ((PZ_RES < 0)); do
+		now_ms
+		((NOW > PZ_END)) && { PZ_RES=1; pz_msg "TIME IS UP!"; break; }
+		pz_head "ODD ONE OUT" "ONE OF THEM LOOKS|THE OTHER WAY."
+		for ((i = 0; i < n; i++)); do
+			x=$((x0 + i * step))
+			PZU+="U spr $sp $x $ly $((i == odd)) - 1"$'\n'
+			((i == sel)) && PZU+="U frame $((x - 2)) $((ly - 2)) $((w + 4)) $((h + 4)) gold"$'\n'
+		done
+		((PBH >= 80)) && pz_ct $((PBY + PBH - 15)) dim "LEFT RIGHT, SPACE: PICK"
+		pz_frame
+		key 0.03 || continue
+		case $KEY in
+		LEFT | h | a) sel=$(((sel + n - 1) % n)); sfx move ;;
+		RIGHT | l | d) sel=$(((sel + 1) % n)); sfx move ;;
+		ENTER | SPACE)
+			if ((sel == odd)); then PZ_RES=0
+			else PZ_RES=1; pz_msg "NOT THAT ONE..."; fi
+			;;
+		esac
+	done
+}
+
+# pick a puzzle for this gate: a different kind each time, harder later
+# the level comes from the old spec: memory N, riddle, lights N
+pz_pick() {
+	local lv kinds=(memory riddle lights seq word odd) k
+	case $1 in memory) lv=$((${2:-4} - 2)) ;; lights) lv=$((${2:-3} - 2)) ;; *) lv=2 ;; esac
+	((lv < 1)) && lv=1
+	((lv > 3)) && lv=3
+	k=${kinds[RANDOM % 6]}
+	while [[ $k == "$PZ_LAST" ]]; do k=${kinds[RANDOM % 6]}; done
+	PZ_LAST=$k
+	case $k in
+	memory) PZ_ARGS="memory $((lv + 2))" ;;
+	lights) PZ_ARGS="lights $((lv < 3 ? 3 : 4))" ;;
+	odd) PZ_ARGS="odd $((lv + 3))" ;;
+	*) PZ_ARGS=$k ;;
+	esac
 }
 
 # lights out on a 3x3 grid of stone lanterns: each press flips it and its neighbours
@@ -231,7 +343,7 @@ pz_lights() { # number of scramble presses
 			[[ -n $c ]] && PZU+="U t $x $y 1 white $c"$'\n'
 			y=$((y + 8))
 		done
-		pz_ct $((PBY + PBH - 15)) dim "ARROWS + ENTER"
+		pz_ct $((PBY + PBH - 15)) dim "ARROWS + SPACE"
 		pz_frame
 		key 0.03 || continue
 		case $KEY in
@@ -252,6 +364,8 @@ pz_lights() { # number of scramble presses
 
 puzzle_gate() { # kind [arg]
 	local t0
+	pz_pick "$@"
+	set -- $PZ_ARGS
 	PZ_KIND=$1 PZ_RES=-1 PZ_HINT=0 PZ_LIFE=0 PZ_END=0 PZ_LIM=1 PZ_MSG= PZ_MSGT=0
 	now_ms
 	t0=$NOW PZ_NOW0=$NOW
@@ -259,9 +373,20 @@ puzzle_gate() { # kind [arg]
 	sfx boom
 	key_flush
 	case $1 in
+	memory) pz_intro "SPIRIT SEAL: LANTERNS" "LANTERNS LIGHT UP|ONE BY ONE.|REMEMBER THE ORDER,|THEN PRESS THE SAME|ARROW KEYS." ;;
+	riddle) pz_intro "SPIRIT SEAL: RIDDLE" "A FOX ASKS A RIDDLE.|PICK AN ANSWER WITH|UP AND DOWN, THEN|PRESS SPACE." ;;
+	lights) pz_intro "SPIRIT SEAL: STONES" "LIGHT EVERY LANTERN.|PRESSING ONE FLIPS IT|AND ITS NEIGHBORS.|ARROWS: MOVE|SPACE: PRESS" ;;
+	seq) pz_intro "SPIRIT SEAL: NUMBERS" "THE NUMBERS FOLLOW|A PATTERN.|WHICH ONE COMES NEXT?|UP DOWN, SPACE: ANSWER" ;;
+	word) pz_intro "SPIRIT SEAL: WORD" "THE LETTERS OF A WORD|GOT MIXED UP.|WHICH WORD IS IT?|UP DOWN, SPACE: ANSWER" ;;
+	odd) pz_intro "SPIRIT SEAL: ODD ONE" "LOOK AT THE ROW.|ONE OF THEM FACES|THE OTHER WAY.|FIND IT AND PICK IT." ;;
+	esac
+	case $1 in
 	memory) pz_memory "${2:-4}" ;;
 	riddle) pz_riddle ;;
 	lights) pz_lights "${2:-3}" ;;
+	seq) pz_seq ;;
+	word) pz_word ;;
+	odd) pz_odd "${2:-5}" ;;
 	esac
 	# the result, shown over the frozen world for a moment
 	now_ms

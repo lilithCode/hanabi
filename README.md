@@ -44,7 +44,7 @@ Every miss lets the shadow get closer. If it reaches Hana the run is over. Hitti
 - Firework bomb: clears everything on screen
 - Spirit wisp: Hana dodges by herself for a few seconds
 
-**Puzzle gates**: when you reach a new place, a spirit seal stops you. Repeat the lantern pattern, answer the fox's riddle or light all the stone lanterns. Break the seal and you get a shield that blocks your next miss.
+**Spirit gates**: when you reach a new place, a glowing torii gate comes running at you. Run into it and a spirit seal asks you a puzzle. It's a different kind each time: repeat the lantern pattern, answer the fox's riddle, light all the stone lanterns, find the next number, unscramble a word or spot the odd one out. A short card explains each one before the clock starts. Break the seal and you get a shield that blocks your next miss.
 
 The first time you meet something new, the game stops and tells you what it is.
 
