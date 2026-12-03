@@ -110,7 +110,8 @@ scene_play() {
 	now_ms
 	SC0=$NOW SC_DARK=0 SC_SKIP=0 SC_CH=0 RMODE=1
 	printf 'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\nCUT 1 - - -\nSAY - lav \n' >&"$RIN"
-	while IFS= read -r line || [[ -n $line ]]; do
+	# the file is read on fd 3 so stdin stays the keyboard
+	while IFS= read -r line <&3 || [[ -n $line ]]; do
 		if [[ $line == \[*\] ]]; then
 			[[ -z $sec ]] && continue
 			[[ $line == "[$sec]" ]] && on=1 || { ((on)) && break; }
@@ -155,7 +156,7 @@ scene_play() {
 		HANA) col=pink ;; REN) col=cyan ;; HIBI) col=gold ;; KUROKAGE) col=red ;; *) col=lav ;;
 		esac
 		sc_say "${nm// /_}" "$col" "$txt"
-	done <"$file"
+	done 3<"$file"
 	ev "SAY - lav "
 	ev "SAYD 0"
 	ev "UC"
