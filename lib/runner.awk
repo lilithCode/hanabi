@@ -21,11 +21,14 @@ BEGIN {
 
 # ---------- colors ----------
 function col(name, r, g, b) {
-	C[name] = NC
+	C[name] = NC; DR = r; DG = g; DB = b
 	FG[NC] = E "[38;2;" r ";" g ";" b "m"; BG[NC] = E "[48;2;" r ";" g ";" b "m"
 	# a brighter copy for screen flashes
 	r = int(r + (255 - r) * .55); g = int(g + (255 - g) * .55); b = int(b + (255 - b) * .55)
 	FG[NC + 300] = E "[38;2;" r ";" g ";" b "m"; BG[NC + 300] = E "[48;2;" r ";" g ";" b "m"
+	# and a darker copy for menus and pauses
+	r = int(DR * .3); g = int(DG * .3); b = int(DB * .3)
+	FG[NC + 600] = E "[38;2;" r ";" g ";" b "m"; BG[NC + 600] = E "[48;2;" r ";" g ";" b "m"
 	return NC++
 }
 function cols3(list, arr, base,    s, n, i, c3) {
@@ -846,7 +849,7 @@ function hud(    s, x, y, w, f, i, t, k, nm) {
 
 # freeze-frame help: a spotlight on something, with a box that says what it is
 # SPOT <o|i|s|slot> <index> <title|line|line>
-function spotlight(    f, what, idx, cx, cy, r, x, y, ln, nl, i, bw, bh, bx, by, dx, dy, a, s) {
+function spotlight(    f, what, idx, cx, cy, r, x, y, i, bw, bh, bx, by, dx, dy, a, s, k, maxc, side, placed) {
 	split(SPOT, f, " ")
 	what = f[1]; idx = f[2] + 0
 	s = SPOT; sub(/^[^ ]+ [^ ]+ /, "", s)
@@ -854,25 +857,53 @@ function spotlight(    f, what, idx, cx, cy, r, x, y, ln, nl, i, bw, bh, bx, by,
 	else if (what == "i") { item_pos(idx); cx = IPX; cy = IPY + 4; r = 12 }
 	else if (what == "s") { cx = int((PX - 4) * DS / 100 - 14); if (cx < 6) cx = 6; cy = int(H * .45); r = 18 }
 	else { cx = 3 + idx * 16 + 7; cy = SLOTY + 7; r = 12 }
-	for (y = 0; y < H; y++) for (x = y % 2; x < W; x += 2) {
+	for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
 		dx = x - cx; dy = y - cy
-		if (dx * dx + dy * dy > r * r) buf[y * W + x] = C["panel2"]
+		k = y * W + x
+		if (dx * dx + dy * dy > r * r && buf[k] < 600) buf[k] += 600
 	}
 	for (i = 0; i < 36; i++) {
 		a = i * 6.2832 / 36 + RT / 400
 		if (i % 3) put(int(cx + cos(a) * (r + 1)), int(cy + sin(a) * (r + 1)), C["gold"])
 	}
-	nl = split(s, ln, "|")
-	bw = 0
-	for (i = 1; i <= nl; i++) if (tw(ln[i], 1) > bw) bw = tw(ln[i], 1)
-	bw += 12; bh = nl * 9 + 14
-	bx = cx - int(bw / 2); if (bx + bw > W - 2) bx = W - 2 - bw; if (bx < 2) bx = 2
-	by = (cy > H / 2) ? cy - r - bh - 4 : cy + r + 4
+	# above the target, else below, else beside it
+	maxc = int((W - 16) / 6); if (maxc > 34) maxc = 34
+	spot_wrap(s, maxc)
+	bw = SLW + 12; bh = SLN * 9 + 16
+	placed = 0
+	if (cy - r - 4 - bh >= 2) by = cy - r - 4 - bh
+	else if (cy + r + 4 + bh <= H - 2) by = cy + r + 4
+	else {
+		side = (cx > W / 2) ? cx - r - 6 : W - cx - r - 6
+		spot_wrap(s, int((side - 14) / 6))
+		bw = SLW + 12; bh = SLN * 9 + 16
+		bx = (cx > W / 2) ? cx - r - 6 - bw : cx + r + 6
+		by = cy - int(bh / 2)
+		placed = 1
+	}
+	if (!placed) bx = cx - int(bw / 2)
+	if (bx + bw > W - 2) bx = W - 2 - bw
+	if (bx < 2) bx = 2
 	if (by + bh > H - 2) by = H - 2 - bh
 	if (by < 2) by = 2
 	box(bx, by, bw, bh)
-	for (i = 1; i <= nl; i++) txt(bx + 6, by + 5 + (i - 1) * 9, ln[i], i == 1 ? C["gold"] : C["white"], 1)
-	if (int(RT / 300) % 2 == 0) txt(bx + bw - tw("ANY KEY", 1) - 4, by + bh - 9, "ANY KEY", C["dim"], 1)
+	for (i = 1; i <= SLN; i++) txt(bx + 6, by + 5 + (i - 1) * 9, SL[i], SLG[i] ? C["gold"] : C["white"], 1)
+	if (int(RT / 400) % 2 == 0) txt(bx + bw - tw("SPACE >", 1) - 5, by + bh - 9, "SPACE >", C["gold"], 1)
+}
+# fit help text into lines of at most maxc letters: SL[1..SLN], SLW is the widest
+function spot_wrap(s, maxc,    ln, nl, i, w, nw, k, line) {
+	if (maxc < 8) maxc = 8
+	SLN = 0; SLW = 0
+	nl = split(s, ln, "|")
+	for (i = 1; i <= nl; i++) {
+		nw = split(ln[i], w, " "); line = ""
+		for (k = 1; k <= nw; k++) {
+			if (line != "" && length(line) + 1 + length(w[k]) > maxc) { SL[++SLN] = line; SLG[SLN] = i == 1; line = w[k] }
+			else line = line (line == "" ? "" : " ") w[k]
+		}
+		if (line != "") { SL[++SLN] = line; SLG[SLN] = i == 1 }
+	}
+	for (i = 1; i <= SLN; i++) if (tw(SL[i], 1) > SLW) SLW = tw(SL[i], 1)
 }
 
 # menus and messages from bash: "U t x y z color text", "U box x y w h", "U dim", "U spr ..."
@@ -898,8 +929,9 @@ function overlay(    i, f, x, y, z, s, c) {
 	}
 }
 # dim everything outside one rectangle (keeps the HUD readable)
-function dim_out(x0, y0, x1, y1,    x, y) {
-	for (y = 0; y < H; y++) for (x = y % 2; x < W; x += 2) if (x >= x1 || y >= y1 || x < x0 || y < y0) buf[y * W + x] = C["panel2"]
+function dim_out(x0, y0, x1, y1,    x, y, k) {
+	for (y = 0; y < H; y++) for (x = 0; x < W; x++)
+		if (x >= x1 || y >= y1 || x < x0 || y < y0) { k = y * W + x; if (buf[k] < 600) buf[k] += 600 }
 }
 function frame_box(x, y, w, h, c) {
 	rect(x, y, w, 1, c); rect(x, y + h - 1, w, 1, c); rect(x, y, 1, h, c); rect(x + w - 1, y, 1, h, c)
@@ -919,8 +951,9 @@ function biglan(x, y, z, c, on,    cc, c2, k) {
 	rect(x + 2 * z + int(z / 2), y + 8 * z, z, z, on ? C["gold"] : C["outline"])
 }
 # darken the picture with a checker pattern, like old consoles did
-function dim_all(    x, y) {
-	for (y = 0; y < H; y++) for (x = y % 2; x < W; x += 2) buf[y * W + x] = C["panel2"]
+function dim_all(    k, n) {
+	n = W * H
+	for (k = 0; k < n; k++) if (buf[k] < 600) buf[k] += 600
 }
 
 # print only the cells that changed since the last frame
@@ -935,7 +968,9 @@ function output(    r, x, t, b, k, ci, out, need, cf, cb, fo, sx, sy, yt, yb, xx
 		if (yt < 0) yt = 0; if (yb >= H) yb = H - 1; if (yt >= H) yt = H - 1
 		for (x = 0; x < W; x++) {
 			xx = x + sx; if (xx < 0) xx = 0; if (xx >= W) xx = W - 1
-			t = buf[yt * W + xx] + fo; b = buf[yb * W + xx] + fo
+			t = buf[yt * W + xx]; b = buf[yb * W + xx]
+			if (t < 600) t += fo
+			if (b < 600) b += fo
 			k = t * 1024 + b + 1; ci = r * W + x
 			if (prev[ci] == k) { need = 1; continue }
 			prev[ci] = k
