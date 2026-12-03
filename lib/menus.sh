@@ -5,7 +5,8 @@ ui_bg_start() { # [place]
 	render_on
 	now_ms
 	UI0=$NOW UI_FW=$((NOW + 2000)) UI_PLACE=${1:--1} RMODE=1
-	printf 'LC\nS0 2200 0 100000000 24 420 500000 0\nBOSS off 0\nCUT 0\nUC\nTH %d now\n' "${1:-0}" >&"$RIN"
+	rsetup $'LC\nS0 2200 0 100000000 24 420 500000 0\nBOSS off 0\nCUT 0\nUC\n'
+	ev "TH ${1:-0} now"
 	((UI_PLACE < 0)) && UI_PLACE=-1
 }
 
@@ -63,8 +64,10 @@ title_screen() {
 			y=$((my + 4 + i * 9))
 			if ((i == sel)); then ev "U t c $y 1 gold > ${items[i]} <"; else ev "U t c $y 1 white ${items[i]}"; fi
 		done
+		# small terminals get chunky pixels, tell how to fix it
+		((COLS < 170)) && ev "U t c $((ROWS * 2 - 9)) 1 gold CTRL + MINUS: SHARPER"
 		ui_frame
-		key 0.03 || { [[ $RESIZED == 1 ]] && { term_size; ui_small || ui_bg_start; }; continue; }
+		key 0.03 || continue
 		case $KEY in
 		UP | k | w) sel=$(((sel + 4) % 5)); sfx move ;;
 		DOWN | j | s) sel=$(((sel + 1) % 5)); sfx move ;;
@@ -130,7 +133,7 @@ song_select() {
 			map_load "${SONG_FILE[sel]}" normal >/dev/null
 			music "$MAP_AUDIO" $((SONG_PREVIEW[sel] / 1000)) loop
 		fi
-		key 0.03 || { [[ $RESIZED == 1 ]] && { term_size; ui_bg_start 1; }; continue; }
+		key 0.03 || continue
 		case $KEY in
 		UP | k | w) sel=$(((sel + n - 1) % n)); changed=1; sfx move ;;
 		DOWN | j | s) sel=$(((sel + 1) % n)); changed=1; sfx move ;;

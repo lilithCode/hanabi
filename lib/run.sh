@@ -24,9 +24,44 @@ render_stop() {
 	RND_PID=
 }
 render_on() { [[ -n $RND_PID ]] && kill -0 "$RND_PID" 2>/dev/null || render_start; }
-ev() { EVQ+="$*"$'\n'; }
+# ev queues a line for the next frame and remembers the lasting ones,
+# so a fresh renderer (after a resize) can be put back the way it was
+ev() {
+	EVQ+="$*"$'\n'
+	case ${1%% *} in
+	TH) R_TH=${1% now} ;;
+	CUT) R_CUT=$1 ;;
+	BOSS) R_BOSS=$1 ;;
+	SAY) R_SAY=$1 ;;
+	SPOT) R_SPOT=$1 ;;
+	UC) R_U= ;;
+	U) R_U+="$1"$'\n' ;;
+	esac
+}
+# setup lines for a new scene, kept for a resize
+rsetup() {
+	R_SETUP=$1 R_TH= R_CUT= R_BOSS= R_SAY= R_SPOT= R_U=
+	printf '%s' "$1" >&"$RIN"
+}
+# the terminal changed size: start the renderer again at the new size
+render_resize() {
+	term_size
+	rsync
+	render_start
+	printf '%s' "$R_SETUP" >&"$RIN"
+	[[ -n $R_TH ]] && printf '%s now\n' "$R_TH" >&"$RIN"
+	printf '%s\n' "$R_CUT" "$R_BOSS" "$R_SAY" "$R_SPOT" "UC" >&"$RIN"
+	printf '%s' "$R_U" >&"$RIN"
+	if ((IN_RUN)); then
+		local i
+		for i in "${!IT_D[@]}"; do printf 'G %s 1\n' "$i" >&"$RIN"; done
+		for i in "${!OB_V[@]}"; do printf 'V %s %s\n' "$i" "${OB_V[i]}" >&"$RIN"; done
+		printf 'D0 %s\n' $((DD / 10)) >&"$RIN"
+	fi
+}
 # sends queued events and a frame, unless the renderer is still busy
 rframe() {
+	[[ $RESIZED == 1 ]] && render_resize
 	if ((RBUSY)); then
 		read -t 0 -u "$ROUT" || return 1
 		read -r -u "$ROUT" _
@@ -85,7 +120,9 @@ level_send() {
 	for i in "${!IT_T[@]}"; do lines+="I ${IT_T[i]} ${IT_K[i]}"$'\n'; done
 	lines+="S0 $LOOK 0.3 $RLEN 24 $AIR $MAP_BEAT $MAP_OFFSET"$'\n'
 	lines+="TH $AREA now"$'\n'
-	printf '%s' "$lines" >&"$RIN"
+	local th=$R_TH
+	rsetup "$lines"
+	R_TH=$th
 }
 
 seen() { [[ $CFG_SEEN == *"|$1|"* ]]; }
@@ -345,6 +382,14 @@ r_state() { # the frame line for the renderer, in REPLY
 # run_song <map> <diff> [boss] [first]: 0 done (R_FAILED says how), 2 quit, 3 restart
 # AREA_LOCK set to a place number keeps the whole run in that place
 run_song() {
+	local rc
+	IN_RUN=1
+	run_level "$@"
+	rc=$?
+	IN_RUN=0
+	return $rc
+}
+run_level() {
 	P_DIFF=$2 P_BOSS=$3
 	local first=$4
 	map_load "$1" "$P_DIFF" || return 2

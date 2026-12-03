@@ -873,7 +873,10 @@ function spotlight(    f, what, idx, cx, cy, r, x, y, i, bw, bh, bx, by, dx, dy,
 	placed = 0
 	if (cy - r - 4 - bh >= 2) by = cy - r - 4 - bh
 	else if (cy + r + 4 + bh <= H - 2) by = cy + r + 4
-	else {
+	else if ((cx > W / 2 ? cx : W - cx) - r - 6 < 130) {
+		# no room anywhere: use the top or bottom, away from the target
+		by = (cy > H / 2) ? 2 : H - 2 - bh
+	} else {
 		side = (cx > W / 2) ? cx - r - 6 : W - cx - r - 6
 		spot_wrap(s, int((side - 14) / 6))
 		bw = SLW + 12; bh = SLN * 9 + 16

@@ -109,7 +109,9 @@ scene_play() {
 	render_on
 	now_ms
 	SC0=$NOW SC_DARK=0 SC_SKIP=0 SC_CH=0 RMODE=1
-	printf 'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\nCUT 1 - - -\nSAY - lav \n' >&"$RIN"
+	rsetup $'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\n'
+	ev "CUT 1 - - -"
+	ev "SAY - lav "
 	# the file is read on fd 3 so stdin stays the keyboard
 	while IFS= read -r line <&3 || [[ -n $line ]]; do
 		if [[ $line == \[*\] ]]; then
@@ -169,7 +171,8 @@ sc_card() { # line1 line2
 	render_on
 	now_ms
 	SC0=$NOW SC_DARK=0
-	printf 'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\nCUT 0\n' >&"$RIN"
+	rsetup $'LC\nS0 2000 0 100000000 24 420 500000 0\nBOSS off 0\nUC\n'
+	ev "CUT 0"
 	ev "TH ${3:-0} now"
 	ev "UC"
 	ev "U dim"
@@ -302,7 +305,7 @@ story_mode() {
 		ev "U t c $((by + bh - 13)) 1 lav CLUES $nc/12    ENDINGS $ne/4"
 		ev "U t c $((by + bh + 3)) 1 dim ENTER: PLAY   LEFT RIGHT: PLACE"
 		ui_frame
-		key 0.03 || { [[ $RESIZED == 1 ]] && { term_size; ui_bg_start "$act"; }; continue; }
+		key 0.03 || continue
 		case $KEY in
 		UP | k | w) sel=$(((sel + 3) % 4)); sfx move ;;
 		DOWN | j | s) sel=$(((sel + 1) % 4)); sfx move ;;
