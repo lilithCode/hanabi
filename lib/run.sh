@@ -34,13 +34,14 @@ ev() {
 	BOSS) R_BOSS=$1 ;;
 	SAY) R_SAY=$1 ;;
 	SPOT) R_SPOT=$1 ;;
+	GATE) R_GATE=$1 ;;
 	UC) R_U= ;;
 	U) R_U+="$1"$'\n' ;;
 	esac
 }
 # setup lines for a new scene, kept for a resize
 rsetup() {
-	R_SETUP=$1 R_TH= R_CUT= R_BOSS= R_SAY= R_SPOT= R_U=
+	R_SETUP=$1 R_TH= R_CUT= R_BOSS= R_SAY= R_SPOT= R_GATE= R_U=
 	printf '%s' "$1" >&"$RIN"
 }
 # the terminal changed size: start the renderer again at the new size
@@ -50,12 +51,13 @@ render_resize() {
 	render_start
 	printf '%s' "$R_SETUP" >&"$RIN"
 	[[ -n $R_TH ]] && printf '%s now\n' "$R_TH" >&"$RIN"
-	printf '%s\n' "$R_CUT" "$R_BOSS" "$R_SAY" "$R_SPOT" "UC" >&"$RIN"
+	printf '%s\n' "$R_CUT" "$R_BOSS" "$R_SAY" "$R_SPOT" "$R_GATE" "UC" >&"$RIN"
 	printf '%s' "$R_U" >&"$RIN"
 	if ((IN_RUN)); then
 		local i
 		for i in "${!IT_D[@]}"; do printf 'G %s 1\n' "$i" >&"$RIN"; done
 		for i in "${!OB_V[@]}"; do printf 'V %s %s\n' "$i" "${OB_V[i]}" >&"$RIN"; done
+		for i in "${!OB_J[@]}"; do [[ ${OB_J[i]} == X ]] && printf 'X %s\n' "$i" >&"$RIN"; done
 		printf 'D0 %s\n' $((DD / 10)) >&"$RIN"
 	fi
 }
@@ -241,31 +243,18 @@ r_item() { # index got(1/0)
 		RSCORE=$((RSCORE + p)) DD=$((DD - 60))
 		((DD < 0)) && DD=0
 		ev "POP gold +$p"
-	elif ((k == 1)); then
-		# a charm works the moment you touch it
-		DD=$((DD - 300))
-		((DD < 0)) && DD=0
-		ev "POP cyan CHARM! SHADOW PUSHED BACK"
-		ev "FLS 80"
-	elif ((${#INV} < 3)); then
-		INV+=$k
-		ev "POP gold GOT ${ITEM_NAME[k]}!"
-		NEW_SLOT=$((${#INV} - 1))
 	else
-		RSCORE=$((RSCORE + 500))
-		ev "POP gold BAG FULL +500"
+		# every power works the moment you touch it
+		r_use "$k"
 	fi
 }
 
-r_power() { # slot number 0..2
-	local s=$1 k k2
-	((s < ${#INV})) || return
-	k=${INV:s:1}
-	INV=${INV:0:s}${INV:s+1}
+r_use() { # power kind
+	local k=$1 k2
 	sfx ok
 	case $k in
 	1)
-		DD=$((DD - 400))
+		DD=$((DD - 300))
 		((DD < 0)) && DD=0
 		ev "BIG cyan 1000 SHADOW PUSHED BACK!"
 		ev "FLS 80"
@@ -302,14 +291,13 @@ HELP_o02="FIRE WHEEL|IT ROLLS FASTER THAN YOU RUN!|JUMP OVER IT: UP"
 HELP_o12="CARP KITE|IT HANGS LOW.|SLIDE UNDER IT: DOWN"
 HELP_o22="FOX SPIRIT|A TRICKY KITSUNE.|SHOOT IT: SPACE"
 HELP_i0="GOLD COIN|JUMP TO GRAB IT: +2000 POINTS|AND THE SHADOW BACKS OFF A BIT"
-HELP_i1="LUCKY CHARM|RUN INTO IT AND THE SHADOW|IS PUSHED BACK RIGHT AWAY"
-HELP_i2="STAR ROCKET|JUMP TO GRAB IT.|USE IT FOR INSTANT FEVER!"
-HELP_i3="DARUMA SHIELD|RUN INTO IT TO KEEP IT.|USE IT TO BLOCK YOUR NEXT MISS"
+HELP_i1="LUCKY CHARM|GRAB IT AND THE SHADOW|IS PUSHED BACK RIGHT AWAY"
+HELP_i2="STAR ROCKET|JUMP TO GRAB IT.|FEVER STARTS RIGHT AWAY!"
+HELP_i3="DARUMA SHIELD|GRAB IT FOR A SHIELD|THAT BLOCKS YOUR NEXT MISS"
 HELP_i4="CURSED ORB|DON'T TOUCH IT! JUMP OVER IT.|IT PUTS ALL THE LIGHTS OUT"
-HELP_i5="FIREWORK BOMB|JUMP TO GRAB IT. USE IT TO|BLOW UP EVERYTHING ON SCREEN"
-HELP_i6="SPIRIT WISP|RUN INTO IT TO KEEP IT. USE IT|AND HIBI DODGES BY HERSELF"
+HELP_i5="FIREWORK BOMB|JUMP TO GRAB IT. IT BLOWS UP|EVERYTHING ON SCREEN"
+HELP_i6="SPIRIT WISP|GRAB IT AND HANA DODGES|BY HERSELF FOR A WHILE"
 HELP_s="KUROKAGE, THE SHADOW|IT EATS LIGHT AND WANTS YOUR SPARK.|MISS A STEP AND IT GETS CLOSER.|HIT THE BEAT TO PUSH IT BACK!"
-HELP_slot="YOUR POWERS|PICKUPS GO HERE. PRESS 1, 2 OR 3|TO USE ONE WHEN YOU NEED IT"
 
 r_explain() { # key spot-target text
 	local key=$1 target=$2 text=$3 t0=$NOW now0=$NOW
@@ -371,7 +359,6 @@ r_keys() { # reads keys until $1 (ms)
 		UP | w | W | k | K | z | Z) r_act 0 "$tk" ;;
 		DOWN | s | S | j | J) r_act 1 "$tk" ;;
 		" " | RIGHT | d | D | l | L | x | X | "") r_act 2 "$tk" ;;
-		1 | 2 | 3) ((RMODE == 0)) && r_power $((k - 1)) ;;
 		esac
 	done
 }
@@ -423,7 +410,7 @@ run_level() {
 
 	RSCORE=0 RCOMBO=0 RMAXC=0 RP=0 RG=0 RO=0 RM=0 OHEAD=0 VHEAD=0 IHEAD=0 HHEAD=0
 	DD=200 GLOW=8 FEVG=0 FEV_END=0 HURT_END=0 AURA_END=0 ACT=0 ACT_T=0 ACT_TK=-99999 RMODE=0 SHIELD=0 INV= NEW_SLOT=-1
-	R_FAILED=0 R_NOPLAY= R_PUZ=0 PZ_PEND= PZ_STORY=$STORY_PUZ
+	R_FAILED=0 R_NOPLAY= R_PUZ=0 PZ_PEND= PZ_STORY=$STORY_PUZ GATE_T=0
 	started=0
 	local fin_t=$((OB_T[ON - 1] + 900)) fw_next=0 cdown=3 last_cr=0 caught_t=0 res_t=0 k v a pt inair auto t d
 
@@ -472,15 +459,24 @@ run_level() {
 			fi
 			# story chapters have their gate halfway
 			if [[ -n $PZ_STORY ]] && ((T > RLEN * 45 / 100)); then PZ_PEND=$PZ_STORY PZ_STORY= PZ_AT=$NOW; fi
-			# a sealed gate: wait for a quiet moment in the song, then stop for the puzzle
-			if [[ -n $PZ_PEND ]] && ((NOW >= PZ_AT && !P_AUTO)); then
-				k=$OHEAD
-				while ((k < ON)) && [[ -n ${OB_J[k]} ]]; do k=$((k + 1)); done
-				if ((k >= ON || OB_T[k] - T > 1100)); then
-					puzzle_gate $PZ_PEND
-					PZ_PEND=
-					continue
-				fi
+			# a sealed gate: a spirit gate comes running in, the way to it is cleared
+			if [[ -n $PZ_PEND ]] && ((NOW >= PZ_AT && !P_AUTO && !GATE_T)); then
+				GATE_T=$((T + LOOK + 300))
+				for ((k = OHEAD; k < ON; k++)); do
+					((OB_T[k] > GATE_T + 1300)) && break
+					if [[ -z ${OB_J[k]} ]] && ((OB_T[k] > GATE_T - 900)); then OB_J[k]=X; ev "X $k"; fi
+				done
+				ev "GATE $GATE_T"
+				ev "POP gold A SPIRIT GATE! RUN IN"
+				sfx ok
+			fi
+			# Hana runs into the gate: the puzzle opens
+			if ((GATE_T && T >= GATE_T)); then
+				ev "FLS 200"
+				puzzle_gate $PZ_PEND
+				PZ_PEND= GATE_T=0
+				ev "GATE 0"
+				continue
 			fi
 			((P_AUTO)) && PZ_PEND=
 			# each place brings its own yokai
@@ -518,10 +514,6 @@ run_level() {
 					fi
 					break
 				done
-				if ((NEW_SLOT >= 0)); then
-					seen slot || { r_explain slot "slot $NEW_SLOT" "$HELP_slot"; NEW_SLOT=-1; continue; }
-					NEW_SLOT=-1
-				fi
 			fi
 
 			# obstacles reaching Hana: fine if she is already jumping or sliding, a miss once too late
@@ -549,7 +541,6 @@ run_level() {
 				for ((k = OHEAD; k < ON && OB_T[k] <= T; k++)); do
 					[[ -z ${OB_J[k]} ]] && r_act "${OB_Y[k]}" "${OB_T[k]}"
 				done
-				if ((P_AUTO && ${#INV} > 0 && RANDOM % 200 == 0)); then r_power 0; fi
 			fi
 			# pickups reach Hibi
 			while ((IHEAD < IN && IT_T[IHEAD] <= T)); do

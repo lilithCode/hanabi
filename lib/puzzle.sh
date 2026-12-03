@@ -60,8 +60,6 @@ pz_head() { # title desc
 		l=
 		for ((i = 0; i < ${#INV}; i++)); do pz_eff "${INV:i:1}"; l+="$((i + 1)):$REPLY  "; done
 		PZU+="U t c $((PBY + PBH + 4)) 1 gold POWERS  ${l% }"$'\n'
-	else
-		PZU+="U t c $((PBY + PBH + 4)) 1 dim NO POWERS. GRAB SOME ON THE WAY!"$'\n'
 	fi
 }
 
@@ -271,13 +269,10 @@ puzzle_gate() { # kind [arg]
 	EVQ+="UC"$'\n'
 	case $PZ_RES in
 	0)
-		local k=$((RANDOM % 5)) items=(1 2 3 5 6)
-		k=${items[k]}
-		RSCORE=$((RSCORE + 5000)) DD=$((DD - 300)) GLOW=100
+		RSCORE=$((RSCORE + 5000)) DD=$((DD - 300)) GLOW=100 SHIELD=1
 		((DD < 0)) && DD=0
 		ev "BIG gold 1500 SEAL BROKEN!"
-		if ((${#INV} < 3)); then INV+=$k; ev "SUB white 1500 +5000  AND A ${ITEM_NAME[k]}"
-		else ev "SUB white 1500 +5000"; fi
+		ev "SUB white 1500 +5000  AND A SHIELD"
 		ev "FW -1 -1 1"
 		sfx ok
 		;;

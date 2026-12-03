@@ -30,14 +30,13 @@ One full story takes a couple of hours. Finding every ending takes a lot longer.
 | Up, W, Z | jump over barrels, drums and fire wheels |
 | Down, S | slide under banners, shrine ropes and kites |
 | Space, Right, D, Enter | shoot a firework at ghosts, foxes and umbrella spirits |
-| 1 2 3 | use a power from your bag |
 | Esc | pause |
 
 Press when the little arrow over an obstacle flashes. Right on the beat is a PERFECT.
 
 Every miss lets the shadow get closer. If it reaches Hana the run is over. Hitting the beat pushes it back.
 
-**Pickups**: coins for points, and powers you keep in a bag of 3:
+**Pickups** work the moment Hana grabs them, no extra keys:
 
 - Lucky charm: pushes the shadow back the moment you grab it (coins push it back a little too)
 - Daruma: blocks your next miss
@@ -45,7 +44,7 @@ Every miss lets the shadow get closer. If it reaches Hana the run is over. Hitti
 - Firework bomb: clears everything on screen
 - Spirit wisp: Hana dodges by herself for a few seconds
 
-**Puzzle gates**: when you reach a new place, a spirit seal stops you. Repeat the lantern pattern, answer the fox's riddle or light all the stone lanterns. Your powers work here too: the charm solves it, the wisp gives a hint, the star adds time, the daruma gives one more try and the bomb blows the gate open.
+**Puzzle gates**: when you reach a new place, a spirit seal stops you. Repeat the lantern pattern, answer the fox's riddle or light all the stone lanterns. Break the seal and you get a shield that blocks your next miss.
 
 The first time you meet something new, the game stops and tells you what it is.
 

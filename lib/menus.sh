@@ -189,7 +189,7 @@ how_to_play() {
 			ev "U t $((bx + 8)) $((y + 18)) 1 dim ESC PAUSES THE GAME."
 			;;
 		1)
-			ev "U t c $((by + 5)) 1 gold PICKUPS AND POWERS   2/3"
+			ev "U t c $((by + 5)) 1 gold PICKUPS   2/3"
 			y=$((by + 14))
 			ev "U spr koban $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white COIN: +2000, SHADOW BACKS OFF"
 			y=$((y + 10)); ev "U spr omamori $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white CHARM: PUSHES THE SHADOW BACK"
@@ -197,13 +197,13 @@ how_to_play() {
 			y=$((y + 10)); ev "U spr star $((bx + 10)) $((y - 2)) 0 - 1"; ev "U t $x $((y + 1)) 1 white STAR: FEVER RIGHT NOW"
 			y=$((y + 10)); ev "U spr bomb $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white BOMB: CLEARS THE SCREEN"
 			y=$((y + 10)); ev "U spr spirit $((bx + 10)) $y 0 - 1"; ev "U t $x $((y + 1)) 1 white WISP: HANA DODGES ALONE"
-			ev "U t c $((by + bh - 10)) 1 gold KEEP 3. USE THEM WITH 1, 2, 3"
+			ev "U t c $((by + bh - 10)) 1 gold THEY WORK AS SOON AS YOU GRAB THEM"
 			;;
 		2)
 			ev "U t c $((by + 5)) 1 gold THE SHADOW AND THE GATES   3/3"
 			y=$((by + 18))
 			for t in "THE SHADOW CHASES YOU." "EVERY MISS LETS IT CLOSER." "IF IT REACHES HANA, YOU LOSE." "" \
-				"SPIRIT SEALS BLOCK THE WAY." "SOLVE THE PUZZLE TO BREAK IT." "YOUR POWERS HELP THERE TOO." \
+				"SPIRIT SEALS BLOCK THE WAY." "SOLVE THE PUZZLE TO BREAK IT." "BREAK ONE TO GET A SHIELD." \
 				"FILL THE GOLD BAR FOR FEVER:" "DOUBLE POINTS!"; do
 				[[ -n $t ]] && ev "U t $((bx + 8)) $y 1 white $t"
 				y=$((y + 8))

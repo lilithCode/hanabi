@@ -337,7 +337,7 @@ function wd(t) { return t <= 0 ? S0 * t : S0 * (t + RAMP * t * t / (2 * LEN)) }
 function speed_at(t) { return t <= 0 ? S0 : S0 * (1 + RAMP * t / LEN) }
 
 function reset_level() {
-	NO = 0; OH = 0; NI = 0; NP = 0; NS = 0; NR = 0; split("", RT0); NTP = 0; BOSSN = ""; BOSSHP = 0; BOSSDT = -1e9; BOSSF = -1e9; BIGT = -1e9; SHK = -1e9; FLS = -1e9; DARKT = -1e9
+	NO = 0; OH = 0; NI = 0; NP = 0; NS = 0; GATET = 0; NR = 0; split("", RT0); NTP = 0; BOSSN = ""; BOSSHP = 0; BOSSDT = -1e9; BOSSF = -1e9; BIGT = -1e9; SHK = -1e9; FLS = -1e9; DARKT = -1e9
 	DS = 20; FIN = 0; NU = 0; SPOT = ""; CUT = 0; SAYT = ""
 	S0 = .1; RAMP = .3; LEN = 120000; LEAD = 24; AIR = 600; BEAT = 500000; OFFS = 0
 	split("", OJ); split("", OV); split("", IG)
@@ -372,6 +372,32 @@ function rocket(x0, y0, x1, y1, fam, n, ms) {
 	part(x0, y0, (x1 - x0) / ms, (y1 - y0) / ms, ms, fam, 1)
 	PN[NP - 1] = n
 }
+# the spirit gate: a torii with a swirling portal, Hana runs into it for a puzzle
+function draw_gate(    x, y, dx, dy, d, c, i, s, cy) {
+	x = int(PX + wd(GATET) - CAM)
+	if (x < -30 || x > W + 30) return
+	cy = GYL - 17
+	for (dy = -17; dy <= 17; dy++) for (dx = -12; dx <= 12; dx++) {
+		d = sqrt((dx / 12) ^ 2 + (dy / 17) ^ 2)
+		if (d > 1) continue
+		i = int(d * 7 - T / 90 + atan2(dy, dx) * 1.2)
+		i = (i % 4 + 4) % 4
+		c = d > .86 ? C["white"] : i == 0 ? C["lav"] : i == 1 ? C["cyan"] : i == 2 ? C["fw5a"] : C["pink"]
+		put(x + dx, cy + dy, c)
+	}
+	# the torii around it
+	rect(x - 16, GYL - 36, 3, 36, C["torii"]); rect(x + 14, GYL - 36, 3, 36, C["torii"])
+	rect(x - 14, GYL - 36, 1, 36, C["torii2"]); rect(x + 16, GYL - 36, 1, 36, C["torii2"])
+	rect(x - 18, GYL - 31, 37, 2, C["torii"])
+	rect(x - 21, GYL - 38, 43, 3, C["torii"]); rect(x - 21, GYL - 36, 43, 1, C["torii2"])
+	rect(x - 22, GYL - 40, 45, 2, C["dark"])
+	put(x - 23, GYL - 41, C["dark"]); put(x + 23, GYL - 41, C["dark"])
+	rect(x - 2, GYL - 35, 5, 4, C["gold"])
+	if (rand() < .4) part(x - 10 + rand() * 20, GYL - 4 - rand() * 28, (rand() - .5) * .01, -.02, 500, rand() < .5 ? 2 : 4, 2)
+	s = "SPIRIT GATE"
+	if (int(T / 300) % 2 && GATET - T > 150) txt(x - int(tw(s, 1) / 2), GYL - 51, s, C["gold"], 1)
+}
+
 # a shot is a big firework that flies in an arc and follows its target
 # SK: obstacle index, -1 a spot in the sky, -2 the boss
 function shot(k, tx, ty, fam) {
@@ -501,6 +527,8 @@ $1 == "DARK" { DARKT = T + $2; next }
 $1 == "SPOT" { SPOT = $0; sub(/^SPOT /, "", SPOT); if (SPOT == "off") SPOT = ""; next }
 $1 == "CUT" { CUT = $2 + 0; CUTL = $3; CUTR = $4; CUTM = $5; next }
 $1 == "BOSS" { if ($3 + 0 < BOSSHP && BOSSHP > 0) BOSSF = T + 150; if ($3 + 0 <= 0 && BOSSHP > 0) { BOSSDT = T; bomb() }; BOSSN = $2; BOSSHP = $3 + 0; BOSSNM = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ ?/, "", BOSSNM); if (BOSSN == "off") BOSSN = ""; next }
+$1 == "GATE" { GATET = $2 + 0; next }
+$1 == "X" { OJ[$2 + 0] = "X"; next }
 $1 == "SAYD" { SAYD = $2 + 0; next }
 $1 == "SAY" { SAYN = $2; SAYC = C[$3]; SAYT = $0; sub(/^[^ ]+ [^ ]+ [^ ]+ ?/, "", SAYT); next }
 $1 == "UC" { NU = 0; next }
@@ -624,6 +652,7 @@ function frame(    o1, o2, o3, o4, x, y, a, b, c, tx, top, v, lit, i, k, th, bx,
 
 	if (FIN) draw_shrine()
 
+	if (GATET) draw_gate()
 	# obstacles
 	while (OH < NO && PX + LEAD + wd(OT[OH]) - CAM < -40) OH++
 	for (k = OH; k < NO; k++) {
@@ -882,21 +911,7 @@ function hud(    s, x, y, w, f, i, t, k, nm) {
 		for (i = 0; i < f; i++) { put(x + 1 + i, y + 1, FW[(i + int(T / 50)) % NFAM, 0]); put(x + 1 + i, y + 2, FW[(i + int(T / 50)) % NFAM, 1]) }
 		if (int(T / 120) % 2) txt(x + w + 5, y - 2, "FEVER", C["gold"], 1)
 	} else rect(x + 1, y + 1, int(FEVG * w / 100), 2, C["gold"])
-	# the three power slots sit on the road, out of the way of a jump
-	y = GYL
-	SLOTY = y
-	for (i = 0; i < 3; i++) {
-		x = PX + 18 + i * 16
-		k = substr(INV, i + 1, 1)
-		rect(x, y, 14, 13, C["dark"])
-		rect(x, y, 14, 1, (k == "" || k == "-") ? C["dim"] : C["gold"])
-		if (k != "" && k != "-") {
-			nm = k == "1" ? "omamori" : k == "3" ? "daruma" : k == "2" ? "star" : k == "5" ? "bomb" : "spirit"
-			spr(nm, x + 6 - int(SW[nm] / 2), y + 13 - SH[nm], 0, "", 1)
-		}
-		txt(x + 9, y + 6, i + 1, (k == "" || k == "-") ? C["dim"] : C["white"], 1)
-	}
-	if (AURA > 0 && int(T / 150) % 2) txt(PX + 70, SLOTY + 4, "SPIRIT RUN", C["cyan"], 1)
+	if (AURA > 0 && int(T / 150) % 2) txt(52, y - 2, "SPIRIT RUN", C["cyan"], 1)
 	# how far to the shrine
 	w = int(W * .32); x = W - w - 6; y = 13
 	rect(x, y, w, 1, C["dim"])
