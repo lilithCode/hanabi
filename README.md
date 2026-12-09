@@ -44,6 +44,13 @@ cd hanabi
 ./hanabi.sh
 ```
 
+Or download `hanabi` from the [releases page](https://github.com/lilithCode/hanabi/releases) and run it:
+
+```
+chmod +x hanabi
+./hanabi
+```
+
 
 ## Credits
 
